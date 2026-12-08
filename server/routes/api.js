@@ -608,6 +608,8 @@ router.get('/media', protect, adminOnly, (req, res) => {
 
 // POST /api/media  { filename, dataUrl }  (base64 image upload; SVG is refused because it can carry scripts)
 router.post('/media', protect, adminOnly, handle(async (req, res) => {
+  // shortcut: uploads are saved to disk, which Vercel does not allow; add cloud storage (e.g. Cloudinary) to upload there.
+  if (process.env.VERCEL) return res.status(400).json({ message: 'Image upload is not available on this hosting yet. Paste an image link in the product form instead.' });
   const { filename, dataUrl } = req.body || {};
   const match = /^data:image\/(png|jpe?g|webp|gif|avif);base64,(.+)$/.exec(dataUrl || '');
   if (!match) return res.status(400).json({ message: 'Please upload a PNG, JPG, WEBP, GIF or AVIF image' });

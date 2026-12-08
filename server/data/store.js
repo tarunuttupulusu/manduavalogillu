@@ -101,6 +101,10 @@ class DataStore {
   }
 
   async init() {
+    if (process.env.VERCEL && !config.mongoUri) {
+      throw new Error('Set MONGODB_URI in the Vercel project settings: Vercel cannot save data to db.json.');
+    }
+    this.loadedAt = Date.now();
     if (config.mongoUri) {
       this.persistence = new MongoPersistence(config.mongoUri, LIST_KEYS);
     } else {
@@ -171,6 +175,21 @@ class DataStore {
 
   save() {
     if (this.persistence) this.persistence.persist(this.data);
+  }
+
+  // On Vercel several short-lived copies of the API run at once, so re-read MongoDB
+  // before each request to see orders and changes made by the other copies.
+  // shortcut: two copies writing in the same second can still clash (e.g. order numbers); move the API to one always-on server if order volume grows.
+  async refresh() {
+    if (!process.env.VERCEL || !config.mongoUri) return;
+    if (Date.now() - (this.loadedAt || 0) < 1000) return;
+    await this.persistence.flush();
+    const fresh = await this.persistence.load();
+    if (fresh) {
+      this.data = { ...this.data, ...fresh };
+      for (const key of LIST_KEYS) if (!Array.isArray(this.data[key])) this.data[key] = [];
+    }
+    this.loadedAt = Date.now();
   }
 
   nextCounter(key, start = 1) {

@@ -45,7 +45,7 @@ class MongoPersistence {
   }
 
   async load() {
-    await mongoose.connect(this.uri, { serverSelectionTimeoutMS: 15000 });
+    if (mongoose.connection.readyState !== 1) await mongoose.connect(this.uri, { serverSelectionTimeoutMS: 15000 });
     this.db = mongoose.connection.db;
     const data = {};
     let empty = true;

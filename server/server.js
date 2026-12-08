@@ -32,6 +32,25 @@ app.use(morgan('dev'));
 const imagesPath = path.join(__dirname, '../client/public/images');
 app.use('/images', express.static(imagesPath));
 
+// Load data before any API request, and finish saving before the response goes out
+// (on Vercel the function can be frozen right after it replies).
+const ready = store.init();
+ready.catch(() => {}); // reported by the request handler below, or at startup when run directly
+app.use('/api', async (req, res, next) => {
+  try {
+    await ready;
+    await store.refresh();
+  } catch (err) {
+    return next(err);
+  }
+  const end = res.end;
+  res.end = function (...args) {
+    store.persistence.flush().finally(() => end.apply(res, args));
+    return res;
+  };
+  next();
+});
+
 // API Routes
 app.use('/api', apiRoutes);
 
@@ -47,7 +66,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // Serve the CMS / Admin Portal build from admin/dist at /cms
-const adminDistPath = path.join(__dirname, '../admin/dist');
+const adminDistPath = path.join(__dirname, '../admin/dist/cms');
 if (fs.existsSync(adminDistPath)) {
   app.use('/cms', express.static(adminDistPath));
   app.get('/cms/*', (req, res) => res.sendFile(path.join(adminDistPath, 'index.html')));
@@ -77,7 +96,9 @@ app.use((err, req, res, next) => {
   });
 });
 
-store.init().then(() => app.listen(PORT, '0.0.0.0', () => {
+// Vercel imports the app; `node server.js` runs it as a normal server.
+module.exports = app;
+if (require.main === module) ready.then(() => app.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
   console.log(`🛋️  MANDUVA LOGILLU FURNITURES - MERN API SERVER`);
   console.log(`📍  Resort & Farm Furnitures — Moinabad, Hyderabad`);
