@@ -123,7 +123,7 @@ export default function ProductDetailPage({ onOpenBookingModal, onQuickView }) {
   );
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Manduva Logillu Furnitures! I am inquiring about the "${product.name}" (${formatPrice(product.price)}). Is this piece currently available for viewing at your Moinabad showroom?`
+    `Hello Manduva Logillu Furnitures! I am inquiring about the "${product.name}" (${formatPrice(product.price)}). Is this piece currently available for viewing at your Shamshabad showroom?`
   );
 
   return (

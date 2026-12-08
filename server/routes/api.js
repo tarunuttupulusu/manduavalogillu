@@ -446,7 +446,7 @@ router.post('/appointments', handle(async (req, res) => {
     notes: clean(notes, 1000)
   });
   notify.newLead('appointment', appointment);
-  res.status(201).json({ appointment, message: 'Showroom consultation booked! Our Moinabad team will confirm shortly.' });
+  res.status(201).json({ appointment, message: 'Showroom consultation booked! Our showroom team will confirm shortly.' });
 }));
 
 router.get('/appointments', protect, adminOnly, (req, res) => res.json({ appointments: store.getAllAppointments() }));

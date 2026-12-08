@@ -3,18 +3,19 @@
     "brandName": "Manduva Logillu",
     "brandTagline": "Resort & Farm Furnitures",
     "logo": "/images/logo.jpg",
-    "phone": "+91 8602067751",
-    "whatsappNumber": "918602067751",
+    "phone": "+91 91000 47081",
+    "phone2": "+91 91000 47082",
+    "whatsappNumber": "919100047081",
     "whatsappMessage": "Hello Manduva Logillu Furnitures! I am browsing your handcrafted vintage resort and farm collection and would like to inquire about pricing, custom pieces, and showroom availability.",
     "email": "care@manduvalogillu.com",
     "instagramHandle": "@manduva_logillu_furnitures",
-    "instagramFollowers": "15.4K",
+    "instagramFollowers": "16K",
     "instagramUrl": "https://www.instagram.com/manduva_logillu_furnitures/",
     "facebookUrl": "https://facebook.com",
     "pinterestUrl": "https://pinterest.com",
     "youtubeUrl": "https://youtube.com",
-    "mapsUrl": "https://maps.app.goo.gl/z2imCBr4NeTZqk3SA?g_st=ic",
-    "mapEmbedQuery": "Moinabad Chevella Telangana 500075"
+    "mapsUrl": "https://maps.app.goo.gl/gUp2z7qp2oA3WSVY8",
+    "mapEmbedQuery": "17.268366,78.378251"
   },
   "announcement": {
     "enabled": false,
@@ -193,7 +194,7 @@
     "featured": {
       "eyebrow": "Signature Curations",
       "title": "Featured Resort & Farm Furnitures",
-      "subtitle": "Our most sought-after handcrafted pieces, currently showcased at our Moinabad gallery.",
+      "subtitle": "Our most sought-after handcrafted pieces, currently showcased at our Shamshabad gallery.",
       "count": 6,
       "buttonText": "View All Handcrafted Masterpieces"
     },
@@ -203,10 +204,10 @@
       "title": "The Soul of Manduva Logillu",
       "paragraphs": [
         "In Telugu architectural heritage, a *Manduva Logillu* represents the majestic courtyard home — built with robust carved timber pillars, brass hardware, and breezy verandas that welcome generations of family gatherings.",
-        "At our showroom in Moinabad, Hyderabad, we carry this soul forward. Every showcase almirah, antique mirror, and carved sofa is constructed from seasoned teak and reclaimed wood by master artisans who have perfected joinery techniques over decades."
+        "At our showroom in Shamshabad, Hyderabad, we carry this soul forward. Every showcase almirah, antique mirror, and carved sofa is constructed from seasoned teak and reclaimed wood by master artisans who have perfected joinery techniques over decades."
       ],
       "primaryButton": "Read Our Heritage Story",
-      "secondaryButton": "Visit Us in Moinabad"
+      "secondaryButton": "Visit Our Showroom"
     },
     "testimonials": {
       "eyebrow": "Client Reverence",
@@ -225,7 +226,7 @@
         {
           "name": "Rajesh & Malini Reddy",
           "location": "Farmhouse, Moinabad",
-          "text": "Living right in Moinabad, visiting their first-floor showroom opposite Gurukul was an incredible experience. We furnished our entire weekend resort veranda with their cane chairs and carved dining table. Top craftsmanship!",
+          "text": "Living right in Moinabad, visiting their showroom on the ORR Service Road was an incredible experience. We furnished our entire weekend resort veranda with their cane chairs and carved dining table. Top craftsmanship!",
           "stars": 5,
           "item": "Purchased Dining Set & Rocking Chairs",
           "image": "/images/product-table.jpg",
@@ -256,7 +257,7 @@
     "header": {
       "eyebrow": "The Artisan Origin",
       "title": "The Heritage of Manduva Logillu",
-      "text": "Reviving the majestic grandeur of South Indian courtyard estates and royal resort living from our showroom in Moinabad, Hyderabad."
+      "text": "Reviving the majestic grandeur of South Indian courtyard estates and royal resort living from our showroom in Shamshabad, Hyderabad."
     },
     "story": {
       "eyebrow": "Architectural Legacy",
@@ -292,10 +293,10 @@
     ],
     "showroom": {
       "eyebrow": "Experience In Person",
-      "title": "The Moinabad Showroom Experience",
+      "title": "The Shamshabad Showroom Experience",
       "image": "/images/product-almirah.jpg",
       "paragraphs": [
-        "Located on the **1st floor opposite to Gurukul in Moinabad**, Chevella Road, our gallery is a sanctuary for architects, resort developers, interior designers, and homeowners who appreciate timber that carries soul.",
+        "Located on the **ORR Service Road at Rallaguda, Shamshabad**, our gallery is a sanctuary for architects, resort developers, interior designers, and homeowners who appreciate timber that carries soul.",
         "Here, you can run your hands along hand-carved floral cornices, test the glide of authentic rocking chairs, and inspect antique mirrors before taking them home."
       ],
       "primaryButton": "Book Private Tour",
@@ -305,7 +306,7 @@
   "contact": {
     "header": {
       "eyebrow": "Connect with Our Artisans",
-      "title": "Visit Our Moinabad Showroom",
+      "title": "Visit Our Shamshabad Showroom",
       "text": "Whether you are furnishing a weekend farmhouse, a luxury boutique resort, or commissioning a custom carved teakwood piece, we would be delighted to assist you."
     },
     "form": {
@@ -317,15 +318,15 @@
         "Showroom Visit Question",
         "Delivery & Installation Inquiry"
       ],
-      "successText": "✓ Thank you! Your message has been sent to our Moinabad team. We will call you shortly."
+      "successText": "✓ Thank you! Your message has been sent to our showroom team. We will call you shortly."
     },
     "showroom": {
       "title": "Showroom Location",
       "name": "Manduva Logillu Furnitures",
       "addressLines": [
-        "1st Floor, Opposite to Gurukul,",
-        "Moinabad, Chevella, R.R. District — 500075,",
-        "Hyderabad, Telangana, India."
+        "ORR Service Road, Rallaguda,",
+        "Shamshabad, Hyderabad,",
+        "Telangana, India."
       ],
       "hours": [
         "Monday – Saturday: 10:00 AM – 8:00 PM",
@@ -391,9 +392,9 @@
     ],
     "storeHeading": "Our Store",
     "addressLines": [
-      "Manduva Logillu, 1st Floor",
-      "Opp. to Gurukul, Moinabad",
-      "Chevella Road, Hyderabad, 500075"
+      "Manduva Logillu Furnitures",
+      "ORR Service Road, Rallaguda",
+      "Shamshabad, Hyderabad"
     ],
     "copyright": "Copyright © 2026 Manduva Logillu Furnitures.",
     "tagline": "Crafted for Resort, Farmhouse & Heritage Living 🇮🇳"

@@ -232,7 +232,7 @@ function OrderDetail({ order, onBack, onSaved }) {
             <Field label="Tracking link">
               <input className="input" value={form.trackingUrl} onChange={set('trackingUrl')} placeholder="https://…" />
             </Field>
-            <Field label="Add a note to the tracking history" hint="Optional — e.g. “Left Moinabad workshop”">
+            <Field label="Add a note to the tracking history" hint="Optional — e.g. “Left our workshop”">
               <input className="input" value={form.note} onChange={set('note')} />
             </Field>
             <Field label="Internal notes" hint="Only visible in this portal">

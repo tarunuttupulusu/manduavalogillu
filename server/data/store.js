@@ -19,10 +19,10 @@ const DEFAULT_SETTINGS = {
   business: {
     legalName: 'Manduva Logillu Furnitures',
     gstin: '',
-    address: '1st Floor, Opp. Gurukul, Moinabad, Chevella Road, Hyderabad, Telangana 500075',
+    address: 'ORR Service Road, Rallaguda, Shamshabad, Hyderabad, Telangana',
     state: 'Telangana',
     stateCode: '36',
-    phone: '+91 8602067751',
+    phone: '+91 91000 47081',
     email: 'care@manduvalogillu.com'
   },
   tax: { defaultGstRate: 18 },

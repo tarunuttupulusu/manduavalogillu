@@ -476,7 +476,7 @@ export default function Navbar({ onOpenBookingModal }) {
                   <div className="desktop-dropdown-menu">
                     <Link to="/about" className="desktop-dropdown-link">Our Story & Heritage</Link>
                     <Link to="/about" className="desktop-dropdown-link">Artisan Legacy</Link>
-                    <Link to="/contact" className="desktop-dropdown-link">Visit Moinabad Showroom</Link>
+                    <Link to="/contact" className="desktop-dropdown-link">Visit Our Showroom</Link>
                     <span
                       onClick={() => {
                         if (onOpenBookingModal) onOpenBookingModal();
@@ -698,7 +698,7 @@ export default function Navbar({ onOpenBookingModal }) {
         </div>
 
         <div style={{ padding: "14px 16px", borderTop: "1px solid var(--color-border-light)", fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
-          📍 1st Floor opp. Gurukul, Moinabad, Hyderabad
+          📍 ORR Service Road, Rallaguda, Shamshabad, Hyderabad
         </div>
       </div>
 

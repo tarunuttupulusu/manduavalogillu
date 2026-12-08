@@ -70,7 +70,7 @@ export default function AboutPage({ onOpenBookingModal }) {
           ))}
         </div>
 
-        {/* Split Story 2: The Moinabad Showroom */}
+        {/* Split Story 2: The Showroom */}
         <div className="responsive-split-grid" style={{ alignItems: "center", marginBottom: "80px" }}>
           <div style={{ borderRadius: "var(--radius-sm)", overflow: "hidden", background: "#f7f4ee" }}>
             <img

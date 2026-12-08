@@ -72,12 +72,12 @@ export default function ShowroomBookingModal({ isOpen, onClose }) {
                 Consultation Confirmed!
               </h3>
               <p style={{ color: "var(--color-text-body)", fontSize: "0.95rem", marginBottom: "20px" }}>
-                Thank you, <strong>{name}</strong>. Our Moinabad showroom team will welcome you on <strong>{date}</strong> ({timeSlot}).
+                Thank you, <strong>{name}</strong>. Our showroom team will welcome you on <strong>{date}</strong> ({timeSlot}).
               </p>
               <div style={{ backgroundColor: "var(--color-warm-bg)", padding: "14px", borderRadius: "var(--radius-sm)", fontSize: "0.85rem", textAlign: "left", marginBottom: "24px" }}>
                 <p style={{ margin: "0", display: "flex", gap: "8px", alignItems: "flex-start" }}>
                   <MapPin size={18} color="var(--color-primary)" style={{ flexShrink: "0" }} />
-                  <span>Manduva Logillu, 1st Floor, Opp. to Gurukul, Moinabad, Hyderabad — 500075</span>
+                  <span>Manduva Logillu Furnitures, ORR Service Road, Rallaguda, Shamshabad, Hyderabad, Telangana</span>
                 </p>
               </div>
               <button className="btn btn-primary btn-sm" onClick={handleClose}>
@@ -87,7 +87,7 @@ export default function ShowroomBookingModal({ isOpen, onClose }) {
           ) : (
             <form onSubmit={handleSubmit}>
               <p style={{ fontSize: "0.88rem", color: "var(--color-text-muted)", marginBottom: "20px" }}>
-                Schedule a dedicated personal viewing of our teakwood showcase almirahs, vintage mirrors, and resort furniture at our Moinabad showroom.
+                Schedule a dedicated personal viewing of our teakwood showcase almirahs, vintage mirrors, and resort furniture at our Shamshabad showroom.
               </p>
 
               {error && (

@@ -66,7 +66,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'healthy',
     name: 'Manduva Logillu Furnitures API',
-    location: 'Moinabad, Hyderabad',
+    location: 'Shamshabad, Hyderabad',
     version: '1.0.0',
     timestamp: new Date().toISOString()
   });
@@ -108,7 +108,7 @@ module.exports = app;
 if (require.main === module) ready.then(() => app.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
   console.log(`🛋️  MANDUVA LOGILLU FURNITURES - MERN API SERVER`);
-  console.log(`📍  Resort & Farm Furnitures — Moinabad, Hyderabad`);
+  console.log(`📍  Resort & Farm Furnitures — Shamshabad, Hyderabad`);
   console.log(`🚀  Server running on http://localhost:${PORT}`);
   console.log(`📡  Local IPv4: http://127.0.0.1:${PORT}`);
   console.log(`📡  API Base: http://localhost:${PORT}/api`);

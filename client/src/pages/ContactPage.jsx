@@ -176,6 +176,13 @@ export default function ContactPage() {
                       {site.phone}
                     </a>
                   </p>
+                  {site.phone2 && (
+                    <p style={{ margin: "2px 0 0" }}>
+                      <a href={'tel:' + String(site.phone2).replace(/[^+\d]/g, '')} style={{ color: "var(--color-primary)", fontWeight: "600", fontSize: "1.05rem" }}>
+                        {site.phone2}
+                      </a>
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -237,7 +244,7 @@ export default function ContactPage() {
         {/* Google Maps Embed */}
         <div style={{ borderRadius: "var(--radius-sm)", overflow: "hidden", border: "1px solid var(--color-border)", boxShadow: "var(--shadow-subtle)" }}>
           <iframe
-            title="Manduva Logillu Moinabad Location"
+            title="Manduva Logillu showroom location"
             src={`https://maps.google.com/maps?q=${encodeURIComponent(site.mapEmbedQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
             width="100%"
             height="380"

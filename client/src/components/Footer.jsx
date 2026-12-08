@@ -104,6 +104,7 @@ export default function Footer() {
               <div className="footer-store-contacts">
                 <p className="footer-phone">
                   <a href={phoneHref}>{site.phone}</a>
+                  {site.phone2 && <> / <a href={'tel:' + String(site.phone2).replace(/[^+\d]/g, '')}>{site.phone2}</a></>}
                 </p>
                 <p className="footer-email">
                   <a href={`mailto:${site.email}`}>{site.email}</a>

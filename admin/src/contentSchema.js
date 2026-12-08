@@ -34,8 +34,9 @@ export const CONTENT_SECTIONS = [
         path: null,
         fields: [
           { key: 'phone', label: 'Phone number (as shown)', type: 'text' },
+          { key: 'phone2', label: 'Second phone number (optional)', type: 'text' },
           { key: 'email', label: 'Email', type: 'text' },
-          { key: 'whatsappNumber', label: 'WhatsApp number', type: 'text', hint: 'Country code + number, digits only, e.g. 918602067751' },
+          { key: 'whatsappNumber', label: 'WhatsApp number', type: 'text', hint: 'Country code + number, digits only, e.g. 919100047081' },
           { key: 'whatsappMessage', label: 'WhatsApp pre-filled message', type: 'textarea' },
           { key: 'mapsUrl', label: 'Google Maps link', type: 'text' },
           { key: 'mapEmbedQuery', label: 'Map search text (contact page map)', type: 'text' }
