@@ -57,9 +57,18 @@ config.integrations = {
   whatsapp: !!(config.whatsapp.token && config.whatsapp.phoneNumberId)
 };
 
+// On Vercel without a database, the site runs as a read-only catalogue: products and
+// content are shown from the bundled db.json, and anything that saves is refused.
+config.catalogueOnly = !!env.VERCEL && !config.mongoUri;
+
 if (isProduction && config.jwtSecret === DEV_JWT_SECRET) {
-  console.error('FATAL: set JWT_SECRET in server/.env before running in production.');
-  process.exit(1);
+  if (config.catalogueOnly) {
+    // No sign-ins happen in catalogue-only mode, so a throwaway secret is safe here.
+    config.jwtSecret = require('crypto').randomBytes(32).toString('hex');
+  } else {
+    console.error('FATAL: set JWT_SECRET in server/.env before running in production.');
+    process.exit(1);
+  }
 }
 
 module.exports = config;

@@ -43,6 +43,13 @@ app.use('/api', async (req, res, next) => {
   } catch (err) {
     return next(err);
   }
+  // Catalogue-only (Vercel without MONGODB_URI): browsing works, anything that saves is refused.
+  const readOnlyOk = req.method === 'GET' || req.path === '/checkout/quote' || req.path === '/orders/track';
+  if (config.catalogueOnly && !readOnlyOk) {
+    return res.status(503).json({
+      message: 'Sign-up, orders and changes are switched off until the online database is connected. Please call or WhatsApp us to order.'
+    });
+  }
   const end = res.end;
   res.end = function (...args) {
     store.persistence.flush().finally(() => end.apply(res, args));

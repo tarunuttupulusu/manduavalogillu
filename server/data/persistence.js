@@ -33,6 +33,16 @@ class JsonFilePersistence {
   async flush() {}
 }
 
+// Reads db.json once and never writes (Vercel without a database: its files are read-only).
+class ReadOnlyPersistence extends JsonFilePersistence {
+  constructor(file) {
+    super(file);
+    this.name = 'read-only catalogue (db.json) - set MONGODB_URI to enable saving';
+  }
+
+  persist() {}
+}
+
 class MongoPersistence {
   constructor(uri, listKeys) {
     this.uri = uri;
@@ -113,4 +123,4 @@ class MongoPersistence {
   }
 }
 
-module.exports = { JsonFilePersistence, MongoPersistence };
+module.exports = { JsonFilePersistence, MongoPersistence, ReadOnlyPersistence };

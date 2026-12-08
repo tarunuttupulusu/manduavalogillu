@@ -2,7 +2,7 @@ const path = require('path');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const config = require('../config');
-const { JsonFilePersistence, MongoPersistence } = require('./persistence');
+const { JsonFilePersistence, MongoPersistence, ReadOnlyPersistence } = require('./persistence');
 const {
   initialProducts,
   initialUsers,
@@ -101,11 +101,10 @@ class DataStore {
   }
 
   async init() {
-    if (process.env.VERCEL && !config.mongoUri) {
-      throw new Error('Set MONGODB_URI in the Vercel project settings: Vercel cannot save data to db.json.');
-    }
     this.loadedAt = Date.now();
-    if (config.mongoUri) {
+    if (config.catalogueOnly) {
+      this.persistence = new ReadOnlyPersistence(DB_FILE);
+    } else if (config.mongoUri) {
       this.persistence = new MongoPersistence(config.mongoUri, LIST_KEYS);
     } else {
       this.persistence = new JsonFilePersistence(DB_FILE);
