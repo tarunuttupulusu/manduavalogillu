@@ -78,8 +78,8 @@ router.put('/auth/password', protect, handle(async (req, res) => {
 // 2. PRODUCTS
 // ==========================================
 
-// Sample (placeholder) products show only while developing, never on the live site.
-const hideSamples = config.isProduction;
+// Sample (placeholder) products are kept in the data but never shown, locally or live.
+const hideSamples = true;
 
 router.get('/products', (req, res) => {
   let products = store.getProducts(req.query);
