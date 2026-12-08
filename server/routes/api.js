@@ -78,14 +78,18 @@ router.put('/auth/password', protect, handle(async (req, res) => {
 // 2. PRODUCTS
 // ==========================================
 
+// Sample (placeholder) products show only while developing, never on the live site.
+const hideSamples = config.isProduction;
+
 router.get('/products', (req, res) => {
-  const products = store.getProducts(req.query);
+  let products = store.getProducts(req.query);
+  if (hideSamples) products = products.filter((p) => !p.sample);
   res.json({ count: products.length, products });
 });
 
 router.get('/products/:id', (req, res) => {
   const product = store.getProductById(req.params.id);
-  if (!product) return res.status(404).json({ message: 'Product not found' });
+  if (!product || (hideSamples && product.sample)) return res.status(404).json({ message: 'Product not found' });
   res.json({ product, reviews: store.getProductReviews(product.id) });
 });
 
