@@ -11,20 +11,12 @@ export default function CartDrawer() {
     removeFromCart,
     updateQuantity,
     subtotal,
-    freeShippingRemaining,
-    freeShippingThreshold,
-    shippingFee,
     grandTotal
   } = useCart();
 
   const navigate = useNavigate();
 
   const formatPrice = (price) => '₹' + Number(price).toLocaleString('en-IN');
-
-  const progressPercent = Math.min(
-    100,
-    Math.round(((freeShippingThreshold - freeShippingRemaining) / freeShippingThreshold) * 100)
-  );
 
   const handleCheckoutClick = () => {
     closeCart();
@@ -52,22 +44,12 @@ export default function CartDrawer() {
           </button>
         </div>
 
-        {/* Free Shipping Meter */}
+        {/* Delivery note */}
         <div className="shipping-progress-box">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: "600" }}>
-              <Truck size={15} color="var(--color-primary)" />
-              {freeShippingRemaining === 0 ? (
-                <span style={{ color: "var(--color-success)" }}>🎉 You unlocked Free Delivery!</span>
-              ) : (
-                <span>Add {formatPrice(freeShippingRemaining)} more for Free Delivery</span>
-              )}
-            </span>
-            <span style={{ fontWeight: "700", color: "var(--color-primary)" }}>{progressPercent}%</span>
-          </div>
-          <div className="progress-track">
-            <div className="progress-bar-fill" style={{ width: `${progressPercent}%` }} />
-          </div>
+          <span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: "600" }}>
+            <Truck size={15} color="var(--color-primary)" />
+            White-glove delivery — charge quoted after you order
+          </span>
         </div>
 
         {/* Drawer Item List */}
@@ -137,8 +119,8 @@ export default function CartDrawer() {
             </div>
 
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "16px" }}>
-              <span>Estimated Delivery:</span>
-              <span>{shippingFee === 0 ? 'FREE' : formatPrice(shippingFee)}</span>
+              <span>Delivery:</span>
+              <span>Quoted after order</span>
             </div>
 
             <button

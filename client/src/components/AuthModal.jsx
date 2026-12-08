@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Lock, Mail, User as UserIcon, Phone, ShieldCheck } from 'lucide-react';
+import { X, Lock, Mail, User as UserIcon, Phone } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function AuthModal() {
@@ -39,11 +39,11 @@ export default function AuthModal() {
     }
   };
 
-  const handleDemoClick = async (role) => {
+  const handleDemoClick = async () => {
     setError('');
     setSubmitting(true);
     try {
-      await demoLogin(role);
+      await demoLogin();
     } catch (err) {
       setError(err.message || 'Demo login failed');
     } finally {
@@ -201,16 +201,7 @@ export default function AuthModal() {
                 type="button"
                 className="btn btn-secondary btn-sm"
                 style={{ flex: "1" }}
-                onClick={() => handleDemoClick('admin')}
-                disabled={submitting}
-              >
-                <ShieldCheck size={14} /> Demo Admin
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                style={{ flex: "1" }}
-                onClick={() => handleDemoClick('customer')}
+                onClick={handleDemoClick}
                 disabled={submitting}
               >
                 <UserIcon size={14} /> Demo Customer

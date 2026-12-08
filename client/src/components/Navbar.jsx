@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useContent, CMS_URL } from '../context/ContentContext';
 import {
   Search,
   ShoppingBag,
@@ -65,50 +66,19 @@ export default function Navbar({ onOpenBookingModal }) {
     }
   };
 
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Shop All', path: '/shop' },
-    { name: 'Totems & Pillars', path: '/shop?category=totems' },
-    { name: 'Courtyard Swings', path: '/shop?category=swings' },
-    { name: 'Showcase Almirahs', path: '/shop?category=almirah' },
-    { name: 'Vintage Mirrors', path: '/shop?category=mirrors' },
-    { name: 'Sofa Sets', path: '/shop?category=sofas' },
-    { name: 'Dining Tables', path: '/shop?category=tables' },
-    { name: 'Chairs & Rockers', path: '/shop?category=chairs' },
-    { name: 'Our Heritage', path: '/about' },
-    { name: 'Visit Showroom', path: '/contact' }
-  ];
-
-  const categorySections = [
-    { name: 'Tribal Totems & Pillars', path: '/shop?category=totems', image: '/images/product-totem.jpg', badge: 'Rare' },
-    { name: 'Courtyard Swings (Jhula)', path: '/shop?category=swings', image: '/images/product-jhula.jpg', badge: 'Heritage' },
-    { name: 'Damchiya Bridal Chests', path: '/shop?category=cabinets', image: '/images/product-damchiya.jpg', badge: 'Antique' },
-    { name: 'Carved Tribal Pillars', path: '/shop?category=totems', image: '/images/product-bull-pillar.jpg' },
-    { name: 'Showcase Almirahs', path: '/shop?category=almirah', image: '/images/product-almirah.jpg' },
-    { name: 'Vintage Mirrors', path: '/shop?category=mirrors', image: '/images/product-mirror.jpg' },
-    { name: 'Carved Sofa Sets', path: '/shop?category=sofas', image: '/images/product-sofa.jpg' },
-    { name: 'Dining Tables', path: '/shop?category=tables', image: '/images/product-table.jpg' },
-    { name: 'Chairs & Rockers', path: '/shop?category=chairs', image: '/images/product-chair.jpg' }
-  ];
-
-  const materialSections = [
-    { name: 'Brass & Metal', path: '/shop?material=brass', image: '/images/product-brass-uruli.jpg' },
-    { name: 'Pure Kansa Bronze', path: '/shop?material=kansa', image: '/images/product-kansa-set.jpg' },
-    { name: 'Ceramic & Clay', path: '/shop?material=clay', image: '/images/product-terracotta-urn.jpg' },
-    { name: 'Stone & Marble', path: '/shop?material=stone', image: '/images/product-marble-platter.jpg' },
-    { name: 'Wood & Teak', path: '/shop?material=wood', image: '/images/product-totem.jpg' },
-    { name: 'Fabric & Textile', path: '/shop?material=textile', image: '/images/product-kilim-rug.jpg' },
-    { name: 'Rattan & Cane', path: '/shop?material=cane', image: '/images/product-cane-screen.jpg' }
-  ];
+  const content = useContent();
+  const categorySections = content.navigation.categoryMenu;
+  const materialSections = content.navigation.materialMenu;
+  const { announcement, site } = content;
 
   return (
     <>
       {/* Top Announcement Bar (Tesu India style with dismissible X) */}
-      {!promoDismissed && (
+      {!promoDismissed && announcement.enabled && (
         <div className="topbar tesu-topbar">
           <div className="container" style={{ display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
             <span className="tesu-topbar-text">
-              Flat 10% OFF on your first order using code- <em>HELLOMANDUVA</em> at checkout.
+              {announcement.text} {announcement.highlight && <em>{announcement.highlight}</em>} {announcement.suffix}
             </span>
             <button
               onClick={() => setPromoDismissed(true)}
@@ -136,10 +106,10 @@ export default function Navbar({ onOpenBookingModal }) {
 
             {/* Desktop Brand Logo */}
             <Link to="/" className="header-logo desktop-only-logo">
-              <img src="/images/logo.jpg" alt="Manduva Logillu Furnitures" />
+              <img src={site.logo} alt={site.brandName} />
               <div className="logo-text-wrap">
-                <span className="logo-title">Manduva Logillu</span>
-                <span className="logo-subtitle">Resort & Farm Furnitures</span>
+                <span className="logo-title">{site.brandName}</span>
+                <span className="logo-subtitle">{site.brandTagline}</span>
               </div>
             </Link>
 
@@ -205,13 +175,13 @@ export default function Navbar({ onOpenBookingModal }) {
                           My Orders
                         </Link>
                         {isAdmin && (
-                          <Link
-                            to="/admin"
+                          <a
+                            href={CMS_URL}
                             style={{ display: "block", padding: "8px 16px", fontSize: "0.84rem", color: "var(--color-primary)", fontWeight: "600" }}
                             onClick={() => setUserDropdownOpen(false)}
                           >
-                            Admin Dashboard
-                          </Link>
+                            Admin / CMS Portal
+                          </a>
                         )}
                         <button
                           onClick={() => {
@@ -556,7 +526,7 @@ export default function Navbar({ onOpenBookingModal }) {
       >
         <div style={{ padding: "20px", borderBottom: "1px solid var(--color-border-light)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <img src="/images/logo.jpg" alt="Logo" style={{ height: "38px", borderRadius: "var(--radius-sm)" }} />
+            <img src={site.logo} alt="Logo" style={{ height: "38px", borderRadius: "var(--radius-sm)" }} />
             <span style={{ fontFamily: "var(--font-serif-header)", fontSize: "1.15rem", color: "var(--color-primary-darker)" }}>Manduva Logillu</span>
           </div>
           <button

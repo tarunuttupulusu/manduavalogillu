@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Mail, ExternalLink, Check } from 'lucide-react';
+import { ExternalLink, Check } from 'lucide-react';
+import { useContent } from '../context/ContentContext';
 
 export default function Footer() {
+  const { footer, site } = useContent();
+  const phoneHref = 'tel:' + String(site.phone).replace(/[^+\d]/g, '');
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -42,11 +45,11 @@ export default function Footer() {
             </button>
           </form>
           <p className="footer-newsletter-disclaimer">
-            *By completing this form you're signing up to receive our emails and can unsubscribe at any time
+            {footer.newsletterDisclaimer}
           </p>
           {subscribed && (
             <p className="footer-newsletter-success">
-              ✓ Welcome to Manduva Logillu Heritage Circle! You'll receive exclusive lookbooks & antique arrivals.
+              {footer.newsletterSuccess}
             </p>
           )}
         </div>
@@ -63,7 +66,7 @@ export default function Footer() {
             <div className="footer-col-art">
               <div className="footer-crane-card">
                 <img
-                  src="/images/footer-crane-art.jpg"
+                  src={footer.artImage}
                   alt="Sarus Cranes under Golden Moon - Pichwai Miniature Art"
                   className="footer-crane-img"
                   onError={(e) => {
@@ -76,42 +79,34 @@ export default function Footer() {
             {/* Column 2: Our Story & Exploration */}
             <div className="footer-col-nav">
               <ul className="footer-editorial-links">
-                <li><Link to="/about">Our Story</Link></li>
-                <li><Link to="/shop">Inspiration Look Book</Link></li>
-                <li><Link to="/contact">Restoration Services</Link></li>
-                <li><Link to="/about">Heritage FAQs</Link></li>
-                <li><Link to="/shop">Home decor store in Hyderabad</Link></li>
-                <li><Link to="/shop">Furniture store in Hyderabad</Link></li>
+                {footer.linksColumn1.map((link, i) => (
+                  <li key={i}><Link to={link.path}>{link.name}</Link></li>
+                ))}
               </ul>
             </div>
 
             {/* Column 3: Customer Care & Policies */}
             <div className="footer-col-policies">
               <ul className="footer-editorial-links">
-                <li><Link to="/contact">Track Order</Link></li>
-                <li><Link to="/contact">Return & Exchange</Link></li>
-                <li><Link to="/contact">Refund Policy</Link></li>
-                <li><Link to="/contact">Shipping Policy</Link></li>
-                <li><Link to="/contact">Terms & Conditions</Link></li>
-                <li><Link to="/contact">Privacy Policy</Link></li>
+                {footer.linksColumn2.map((link, i) => (
+                  <li key={i}><Link to={link.path}>{link.name}</Link></li>
+                ))}
               </ul>
             </div>
 
             {/* Column 4: Our Store & Location Info */}
             <div className="footer-col-store">
-              <h4 className="footer-store-heading">Our Store</h4>
+              <h4 className="footer-store-heading">{footer.storeHeading}</h4>
               <div className="footer-store-address">
-                <p>Manduva Logillu, 1st Floor</p>
-                <p>Opp. to Gurukul, Moinabad</p>
-                <p>Chevella Road, Hyderabad, 500075</p>
+                {footer.addressLines.map((line, i) => <p key={i}>{line}</p>)}
               </div>
 
               <div className="footer-store-contacts">
                 <p className="footer-phone">
-                  <a href="tel:+918602067751">+91 8602067751</a>
+                  <a href={phoneHref}>{site.phone}</a>
                 </p>
                 <p className="footer-email">
-                  <a href="mailto:care@manduvalogillu.com">care@manduvalogillu.com</a>
+                  <a href={`mailto:${site.email}`}>{site.email}</a>
                 </p>
               </div>
 
@@ -119,7 +114,7 @@ export default function Footer() {
               <div className="footer-social-circles">
                 {/* Facebook */}
                 <a
-                  href="https://facebook.com"
+                  href={site.facebookUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="social-circle-btn"
@@ -133,7 +128,7 @@ export default function Footer() {
 
                 {/* Instagram */}
                 <a
-                  href="https://www.instagram.com/manduva_logillu_furnitures/"
+                  href={site.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="social-circle-btn"
@@ -147,7 +142,7 @@ export default function Footer() {
 
                 {/* Pinterest */}
                 <a
-                  href="https://pinterest.com"
+                  href={site.pinterestUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="social-circle-btn"
@@ -161,7 +156,7 @@ export default function Footer() {
 
                 {/* YouTube */}
                 <a
-                  href="https://youtube.com"
+                  href={site.youtubeUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="social-circle-btn"
@@ -175,7 +170,7 @@ export default function Footer() {
 
                 {/* WhatsApp */}
                 <a
-                  href="https://wa.me/918602067751"
+                  href={`https://wa.me/${site.whatsappNumber}`}
                   target="_blank"
                   rel="noreferrer"
                   className="social-circle-btn whatsapp-circle"
@@ -191,7 +186,7 @@ export default function Footer() {
               {/* Showroom Directions Link */}
               <div style={{ marginTop: '12px' }}>
                 <a
-                  href="https://maps.app.goo.gl/z2imCBr4NeTZqk3SA?g_st=ic"
+                  href={site.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="footer-maps-link"
@@ -209,10 +204,10 @@ export default function Footer() {
         <div className="container">
           <div className="footer-saffron-inner">
             <span className="footer-copyright-text">
-              Copyright © 2026 Manduva Logillu Furnitures.
+              {footer.copyright}
             </span>
             <span className="footer-saffron-tagline">
-              Crafted for Resort, Farmhouse & Heritage Living 🇮🇳
+              {footer.tagline}
             </span>
           </div>
         </div>

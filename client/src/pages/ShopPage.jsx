@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Menu, X, RotateCcw, SlidersHorizontal, Eye, Check } from 'lucide-react';
 import { api } from '../services/api';
+import CategoryHeroBanner from '../components/CategoryHeroBanner';
+import ProductCard from '../components/ProductCard';
+import YellowVerandahSortBar from '../components/YellowVerandahSortBar';
 
 export default function ShopPage({ onQuickView }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -34,6 +37,7 @@ export default function ShopPage({ onQuickView }) {
 
   const categories = [
     { label: 'All Pieces', val: 'all', img: '/images/product-totem.jpg' },
+    { label: 'Haveli Doors & Windows', val: 'doors', img: '/images/doors/manduva-door-7.jpg' },
     { label: 'Tribal Totems & Pillars', val: 'totems', img: '/images/product-totem.jpg' },
     { label: 'Courtyard Swings (Jhula)', val: 'swings', img: '/images/product-jhula.jpg' },
     { label: 'Showcase Almirahs', val: 'almirah', img: '/images/product-almirah.jpg' },
@@ -93,15 +97,23 @@ export default function ShopPage({ onQuickView }) {
           list = list.filter(p => !p.badge || !p.badge.toLowerCase().includes('sold'));
         }
 
-        // Apply sorting matching Tesu India
+        // Apply sorting matching Yellow Verandah options
         if (sortBy === 'price-low') {
           list.sort((a, b) => Number(a.price) - Number(b.price));
         } else if (sortBy === 'price-high') {
           list.sort((a, b) => Number(b.price) - Number(a.price));
         } else if (sortBy === 'alpha-asc') {
-          list.sort((a, b) => a.name.localeCompare(b.name));
-        } else if (sortBy === 'rating') {
+          list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        } else if (sortBy === 'alpha-desc') {
+          list.sort((a, b) => (b.name || '').localeCompare(a.name || ''));
+        } else if (sortBy === 'bestselling') {
           list.sort((a, b) => (b.rating || 5) - (a.rating || 5));
+        } else if (sortBy === 'relevant') {
+          list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+        } else if (sortBy === 'date-old') {
+          list.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+        } else if (sortBy === 'date-new') {
+          list.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
         }
 
         setProducts(list);
@@ -172,159 +184,27 @@ export default function ShopPage({ onQuickView }) {
 
   return (
     <div style={{ backgroundColor: "#ffffff", minHeight: "85vh", paddingBottom: "90px" }}>
-      {/* 1. Tesu India Collection Header & Breadcrumbs */}
-      <div className="tesu-collection-header">
-        <h1 className="tesu-collection-title">{pageTitle}</h1>
-
-        <div className="tesu-breadcrumbs" role="navigation" aria-label="breadcrumbs">
-          <Link to="/">Home</Link>
-          <span className="tesu-breadcrumb-sep" aria-hidden="true">
-            <svg width="8" height="8" viewBox="0 0 256 512" fill="currentColor">
-              <path d="M17.525 36.465l-7.071 7.07c-4.686 4.686-4.686 12.284 0 16.971L205.947 256 10.454 451.494c-4.686 4.686-4.686 12.284 0 16.971l7.071 7.07c4.686 4.686 12.284 4.686 16.97 0l211.051-211.05c4.686-4.686 4.686-12.284 0-16.971L34.495 36.465c-4.686-4.687-12.284-4.687-16.97 0z"/>
-            </svg>
-          </span>
-          <Link to="/shop" onClick={() => handleResetFilters()}>Products</Link>
-          {activeMaterial !== 'all' && selectedMaterialObj && (
-            <>
-              <span className="tesu-breadcrumb-sep" aria-hidden="true">
-                <svg width="8" height="8" viewBox="0 0 256 512" fill="currentColor">
-                  <path d="M17.525 36.465l-7.071 7.07c-4.686 4.686-4.686 12.284 0 16.971L205.947 256 10.454 451.494c-4.686 4.686-4.686 12.284 0 16.971l7.071 7.07c4.686 4.686 12.284 4.686 16.97 0l211.051-211.05c4.686-4.686 4.686-12.284 0-16.971L34.495 36.465c-4.686-4.687-12.284-4.687-16.97 0z"/>
-                </svg>
-              </span>
-              <span>{selectedMaterialObj.label}</span>
-            </>
-          )}
-          {activeCategory !== 'all' && selectedCategoryObj && (
-            <>
-              <span className="tesu-breadcrumb-sep" aria-hidden="true">
-                <svg width="8" height="8" viewBox="0 0 256 512" fill="currentColor">
-                  <path d="M17.525 36.465l-7.071 7.07c-4.686 4.686-4.686 12.284 0 16.971L205.947 256 10.454 451.494c-4.686 4.686-4.686 12.284 0 16.971l7.071 7.07c4.686 4.686 12.284 4.686 16.97 0l211.051-211.05c4.686-4.686 4.686-12.284 0-16.971L34.495 36.465c-4.686-4.687-12.284-4.687-16.97 0z"/>
-                </svg>
-              </span>
-              <span>{selectedCategoryObj.label}</span>
-            </>
-          )}
-        </div>
-
-        <p className="tesu-collection-desc">
-          {activeMaterial !== 'all'
-            ? `Discover handcrafted heirlooms sculpted from authentic ${selectedMaterialObj?.label}. Each piece reflects generational Indian artistry and timeless courtyard estate elegance.`
-            : 'Say hello to fresh finds and modern classics. Explore our newest collection and bring home designs that feel current, warm, and beautifully crafted.'}
-        </p>
-      </div>
+      {/* 1. Yellow Verandah Collection Hero Header with Dynamic Motif & Editorial Story */}
+      <CategoryHeroBanner
+        activeCategory={activeCategory}
+        activeMaterial={activeMaterial}
+        totalCount={products.length}
+        onCategorySelect={handleCategorySelect}
+        categories={categories}
+      />
 
       <div className="container" style={{ padding: "0 16px" }}>
-        {/* 2. Interactive "Shop by Material" Luxury Swatch Pill Bar */}
-        <div className="shop-material-filter-bar">
-          <div className="material-section-eyebrow">
-            <span>Explore Handcrafted Materials</span>
-          </div>
-          <div className="material-filter-scroll-wrap">
-            {materials.map((m) => {
-              const isSelected = activeMaterial === m.val;
-              return (
-                <button
-                  key={m.val}
-                  onClick={() => handleMaterialSelect(m.val)}
-                  className={`material-pill-item ${isSelected ? 'active' : ''}`}
-                >
-                  {m.img ? (
-                    <img src={m.img} alt={m.label} className="material-pill-swatch-img" />
-                  ) : (
-                    <span className="material-swatch-all">✦</span>
-                  )}
-                  <span className="material-pill-text">{m.label}</span>
-                  {isSelected && m.val !== 'all' && (
-                    <span
-                      className="material-pill-remove"
-                      title="Clear material filter"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleMaterialSelect('all');
-                      }}
-                    >
-                      ×
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        {/* Yellow Verandah Sort & Filter Bar (Strict match to user screenshots Image 1 & 2) */}
+        <YellowVerandahSortBar
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+          activeFilterCount={activeFilterCount}
+          onOpenFilterDrawer={() => setFilterModalOpen(true)}
+          onCategorySelect={handleCategorySelect}
+          categories={categories}
+        />
 
-        {/* 3. Tesu India Toolbar: Filter, Sort & View Mode Switcher */}
-        <div className="tesu-toolbar">
-          <div className="tesu-toolbar-left">
-            {/* Filter Drawer Toggle */}
-            <button
-              onClick={() => setFilterModalOpen(true)}
-              className="tesu-filter-dropdown-btn"
-              aria-label="Open filter options"
-            >
-              <SlidersHorizontal size={15} />
-              <span>Filters ({activeFilterCount})</span>
-              <ChevronDown size={14} />
-            </button>
-            {activeFilterCount > 0 && (
-              <button
-                onClick={handleResetFilters}
-                className="tesu-clean-reset-pill"
-                title="Clear all active filters"
-              >
-                Clear all filters ×
-              </button>
-            )}
-
-            {/* Sort Dropdown */}
-            <div style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                style={{
-                  appearance: "none",
-                  WebkitAppearance: "none",
-                  backgroundColor: "transparent",
-                  border: "none",
-                  fontFamily: "var(--font-serif-body)",
-                  fontSize: "1rem",
-                  color: "#3c352d",
-                  cursor: "pointer",
-                  paddingRight: "18px",
-                  outline: "none"
-                }}
-              >
-                <option value="default">Featured</option>
-                <option value="alpha-asc">Alphabetically, A-Z</option>
-                <option value="price-low">Price, low to high</option>
-                <option value="price-high">Price, high to low</option>
-                <option value="rating">Artisan Rating</option>
-              </select>
-              <ChevronDown size={14} style={{ position: "absolute", right: 0, pointerEvents: "none", color: "#555" }} />
-            </div>
-          </div>
-
-          {/* View Mode Switcher: 1-Column vs 2-Column Grid */}
-          <div className="tesu-toolbar-right">
-            <button
-              onClick={() => setViewMode('list')}
-              className={`tesu-view-btn ${viewMode === 'list' ? 'active' : ''}`}
-              aria-label="List view (1 column)"
-              title="1 Column View"
-            >
-              <Menu size={16} />
-            </button>
-            <button
-              onClick={() => setViewMode('grid2')}
-              className={`tesu-view-btn ${viewMode === 'grid2' ? 'active' : ''}`}
-              aria-label="Grid view (2 columns)"
-              title="2 Columns View"
-            >
-              <span style={{ fontWeight: "700", letterSpacing: "-2px", fontSize: "13px" }}>||</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 4. Products Grid */}
+        {/* 4. Products Grid matching Yellow Verandah luxury cards */}
         {loading ? (
           <div style={{ textAlign: "center", padding: "80px 20px", color: "var(--color-text-muted)", fontFamily: "var(--font-serif-body)" }}>
             Loading handcrafted pieces...
@@ -340,41 +220,13 @@ export default function ShopPage({ onQuickView }) {
             </button>
           </div>
         ) : (
-          <div className={`tesu-products-grid ${viewMode === 'grid2' ? 'tesu-grid-2' : 'tesu-grid-1'}`}>
+          <div className={`yv-products-grid ${viewMode === 'grid2' ? 'yv-grid-2' : 'yv-grid-1'}`}>
             {products.map((product) => (
-              <Link
+              <ProductCard
                 key={product.id}
-                to={`/product/${product.id || product.slug}`}
-                className="tesu-product-card"
-              >
-                <div className="tesu-product-image-box">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    loading="lazy"
-                  />
-                  {product.material && (
-                    <span className="product-material-tag">
-                      {product.material.split('&')[0].trim()}
-                    </span>
-                  )}
-                  {onQuickView && (
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        onQuickView(product);
-                      }}
-                      className="tesu-quick-view-overlay-btn"
-                      title="Quick View"
-                    >
-                      <Eye size={16} /> Quick View
-                    </button>
-                  )}
-                </div>
-                <h3 className="tesu-product-title">{product.name}</h3>
-                <div className="tesu-product-price">{formatPrice(product.price)}</div>
-              </Link>
+                product={product}
+                onQuickView={onQuickView}
+              />
             ))}
           </div>
         )}

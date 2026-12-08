@@ -1,49 +1,67 @@
 const jwt = require('jsonwebtoken');
+const config = require('../config');
 const store = require('../data/store');
-
-const JWT_SECRET = process.env.JWT_SECRET || 'manduva_logillu_secret_key_2026_hyd';
 
 function generateToken(user) {
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role, name: user.name },
-    JWT_SECRET,
-    { expiresIn: '30d' }
+    config.jwtSecret,
+    { expiresIn: user.role === 'admin' ? '7d' : '30d' }
   );
 }
 
-function protect(req, res, next) {
-  let token;
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    token = req.headers.authorization.split(' ')[1];
-  }
-
-  if (!token) {
-    return res.status(401).json({ message: 'Not authorized, no token provided' });
-  }
-
+// Returns the signed-in user for a request, or null. Tokens issued before the
+// user's last password change are rejected.
+function userFromRequest(req) {
+  const header = req.headers.authorization || '';
+  if (!header.startsWith('Bearer ')) return null;
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const user = store.getUserById(decoded.id);
-    if (!user) {
-      return res.status(401).json({ message: 'User belonging to this token no longer exists' });
-    }
-    req.user = user;
-    next();
-  } catch (err) {
-    return res.status(401).json({ message: 'Not authorized, token failed or expired' });
+    const decoded = jwt.verify(header.slice(7), config.jwtSecret);
+    const record = store.getUserRecord(decoded.id);
+    if (!record) return null;
+    if (record.passwordChangedAt && decoded.iat * 1000 < new Date(record.passwordChangedAt).getTime() - 1000) return null;
+    return store.getUserById(decoded.id);
+  } catch {
+    return null;
   }
+}
+
+function protect(req, res, next) {
+  const user = userFromRequest(req);
+  if (!user) return res.status(401).json({ message: 'Please sign in again' });
+  req.user = user;
+  next();
+}
+
+function optionalUser(req, res, next) {
+  req.user = userFromRequest(req);
+  next();
 }
 
 function adminOnly(req, res, next) {
-  if (req.user && req.user.role === 'admin') {
-    next();
-  } else {
-    res.status(403).json({ message: 'Access denied: Admin privileges required' });
-  }
+  if (req.user && req.user.role === 'admin') return next();
+  res.status(403).json({ message: 'Access denied: Admin privileges required' });
 }
 
-module.exports = {
-  generateToken,
-  protect,
-  adminOnly
-};
+// Simple in-memory limiter for login attempts (per IP + email).
+const attempts = new Map();
+function loginLimiter(req, res, next) {
+  const key = `${req.ip}|${String((req.body && req.body.email) || '').toLowerCase()}`;
+  const nowMs = Date.now();
+  const entry = attempts.get(key) || { count: 0, first: nowMs };
+  if (nowMs - entry.first > 15 * 60 * 1000) {
+    entry.count = 0;
+    entry.first = nowMs;
+  }
+  if (entry.count >= 10) {
+    return res.status(429).json({ message: 'Too many sign-in attempts. Please wait 15 minutes and try again.' });
+  }
+  entry.count += 1;
+  attempts.set(key, entry);
+  res.on('finish', () => {
+    if (res.statusCode < 400) attempts.delete(key);
+  });
+  next();
+}
+
+module.exports = { generateToken, protect, optionalUser, adminOnly, loginLimiter, userFromRequest };

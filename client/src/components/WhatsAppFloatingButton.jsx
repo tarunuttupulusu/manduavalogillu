@@ -1,10 +1,10 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
+import { useContent } from '../context/ContentContext';
 
 export default function WhatsAppFloatingButton() {
-  const whatsappUrl = 'https://wa.me/918602067751?text=' + encodeURIComponent(
-    'Hello Manduva Logillu Furnitures! I am browsing your handcrafted vintage resort and farm collection and would like to inquire about pricing, custom pieces, and showroom availability.'
-  );
+  const { site } = useContent();
+  const whatsappUrl = `https://wa.me/${site.whatsappNumber}?text=` + encodeURIComponent(site.whatsappMessage);
 
   return (
     <a

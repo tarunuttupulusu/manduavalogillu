@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { ContentProvider, CMS_URL } from './context/ContentContext';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
@@ -20,8 +21,16 @@ import OrderSuccessPage from './pages/OrderSuccessPage';
 import WishlistPage from './pages/WishlistPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
-import AdminDashboardPage from './pages/AdminDashboardPage';
 import ProfilePage from './pages/ProfilePage';
+import TrackOrderPage from './pages/TrackOrderPage';
+import PolicyPage from './pages/PolicyPage';
+
+function AdminRedirect() {
+  useEffect(() => {
+    window.location.replace(CMS_URL);
+  }, []);
+  return <div style={{ padding: '80px', textAlign: 'center' }}>Opening the admin portal…</div>;
+}
 
 // Scroll to top on route change helper
 function ScrollToTop() {
@@ -44,6 +53,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ContentProvider>
       <AuthProvider>
         <CartProvider>
           <WishlistProvider>
@@ -86,8 +96,10 @@ export default function App() {
                     element={<AboutPage onOpenBookingModal={handleOpenBooking} />}
                   />
                   <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/admin" element={<AdminDashboardPage />} />
+                  <Route path="/admin" element={<AdminRedirect />} />
                   <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/track-order" element={<TrackOrderPage />} />
+                  <Route path="/policies/:slug" element={<PolicyPage />} />
                   {/* Catch-all route */}
                   <Route
                     path="*"
@@ -119,6 +131,7 @@ export default function App() {
           </WishlistProvider>
         </CartProvider>
       </AuthProvider>
+      </ContentProvider>
     </BrowserRouter>
   );
 }

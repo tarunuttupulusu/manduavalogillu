@@ -1,19 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import {
-  ShoppingBag,
-  Heart,
-  Star,
-  CheckCircle,
-  Truck,
-  ShieldCheck,
-  Calendar,
-  MessageCircle,
-  ChevronRight,
-  Sparkles
-} from 'lucide-react';
+import { Heart, Star, Calendar, ChevronRight } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import ProductImageGallery from '../components/ProductImageGallery';
+import ProductPurchaseOptions from '../components/ProductPurchaseOptions';
 import { useCart } from '../context/CartContext';
+import { useContent } from '../context/ContentContext';
 import { useWishlist } from '../context/WishlistContext';
 import { api } from '../services/api';
 
@@ -24,7 +16,6 @@ export default function ProductDetailPage({ onOpenBookingModal, onQuickView }) {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
-  const [selectedImage, setSelectedImage] = useState('');
 
   // Review Form state
   const [reviewRating, setReviewRating] = useState(5);
@@ -34,6 +25,7 @@ export default function ProductDetailPage({ onOpenBookingModal, onQuickView }) {
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
   const { addToCart } = useCart();
+  const { site } = useContent();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
   useEffect(() => {
@@ -43,12 +35,12 @@ export default function ProductDetailPage({ onOpenBookingModal, onQuickView }) {
         const res = await api.getProduct(id);
         setProduct(res.product);
         setReviews(res.reviews || []);
-        setSelectedImage(res.product?.image || '');
 
         // Load related items
         const allRes = await api.getProducts({ category: res.product?.category });
         const filtered = (allRes.products || []).filter(p => p.id !== res.product?.id);
-        setRelatedProducts(filtered.slice(0, 3));
+        setRelatedProducts(filtered.slice(0, 4));
+        setQuantity(1);
       } catch (err) {
         console.error('Error loading product detail:', err);
       } finally {
@@ -105,6 +97,31 @@ export default function ProductDetailPage({ onOpenBookingModal, onQuickView }) {
   const isFavorited = isInWishlist(product.id);
   const formatPrice = (p) => '₹' + Number(p).toLocaleString('en-IN');
 
+  const origPrice = Number(product.originalPrice) || 0;
+  const currentPrice = Number(product.price) || 0;
+  const discountPercent = origPrice > currentPrice ? Math.round(((origPrice - currentPrice) / origPrice) * 100) : 0;
+
+  const titleBlock = (
+    <>
+      <div className="pdp-header-eyebrow">
+        <span className="pdp-category-tag">{product.type || product.category}</span>
+        {product.sku && <span className="pdp-sku-tag">SKU: {product.sku}</span>}
+      </div>
+      <h1 className="pdp-main-title">{product.name}</h1>
+      {product.numReviews > 0 && (
+        <div className="pdp-rating-strip">
+          <div style={{ display: "flex", color: "var(--color-gold)" }}>
+            {[...Array(5)].map((_, i) => (
+              <Star key={i} size={16} fill={i < Math.round(product.rating || 0) ? 'currentColor' : 'none'} stroke="currentColor" />
+            ))}
+          </div>
+          <span className="pdp-rating-num">{product.rating} / 5.0</span>
+          <span className="pdp-reviews-count">({product.numReviews} {product.numReviews === 1 ? 'review' : 'reviews'})</span>
+        </div>
+      )}
+    </>
+  );
+
   const whatsappMessage = encodeURIComponent(
     `Hello Manduva Logillu Furnitures! I am inquiring about the "${product.name}" (${formatPrice(product.price)}). Is this piece currently available for viewing at your Moinabad showroom?`
   );
@@ -128,176 +145,44 @@ export default function ProductDetailPage({ onOpenBookingModal, onQuickView }) {
         </div>
       </div>
 
-      <div className="container" style={{ paddingTop: "50px" }}>
-        <div className="responsive-split-grid" style={{ marginBottom: "80px" }}>
-          {/* Left: Product Images Gallery */}
-          <div>
-            <div style={{ borderRadius: "var(--radius-sm)", overflow: "hidden", background: "#f7f4ee", border: "1px solid var(--color-border-light)", marginBottom: "16px" }}>
-              <img
-                src={selectedImage || product.image}
-                alt={product.name}
-                className="pdp-main-image"
-              />
-            </div>
-            {product.images && product.images.length > 1 && (
-              <div style={{ display: "flex", gap: "12px" }}>
-                {product.images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setSelectedImage(img)}
-                    style={{
-                      width: '80px',
-                      height: '80px',
-                      borderRadius: 'var(--radius-sm)',
-                      overflow: 'hidden',
-                      border: `2px solid ${selectedImage === img ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                      cursor: 'pointer',
-                      padding: 0
-                    }}
-                  >
-                    <img src={img} alt="Thumbnail" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  </button>
-                ))}
-              </div>
-            )}
+      <div className="container pdp-page-container" style={{ paddingTop: "40px" }}>
+        <div className="pdp-main-layout">
+          {/* Title block shown above the photos on mobile */}
+          <div className="pdp-mobile-top-header">
+            {titleBlock}
           </div>
 
-          {/* Right: Product Information & Purchase Actions */}
-          <div>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-              <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.8rem", textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--color-primary)", fontWeight: "700" }}>
-                {product.type || product.category}
-              </span>
-              <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
-                SKU: {product.sku}
-              </span>
+          <div className="pdp-gallery-col">
+            <ProductImageGallery product={product} showTopPriceBar={false} />
+          </div>
+
+          <div className="pdp-info-col">
+            <div className="pdp-desktop-top-header">
+              {titleBlock}
             </div>
 
-            <h1 style={{ fontSize: "clamp(2rem, 3.2vw, 2.7rem)", marginBottom: "14px" }}>
-              {product.name}
-            </h1>
-
-            {/* Ratings */}
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
-              <div style={{ display: "flex", color: "var(--color-gold)" }}>
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    size={16}
-                    fill={i < Math.floor(product.rating || 5) ? 'currentColor' : 'none'}
-                    stroke="currentColor"
-                  />
-                ))}
-              </div>
-              <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", fontWeight: "600", color: "var(--color-text-main)" }}>
-                {product.rating} / 5.0
-              </span>
-              <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.82rem", color: "var(--color-text-muted)" }}>
-                ({product.numReviews || 12} Verified Artisan Reviews)
-              </span>
+            <div className="pdp-pricing-header-line">
+              <span className="pdp-price-amount">{formatPrice(product.price)}</span>
+              {origPrice > currentPrice && <span className="pdp-orig-price-amount">{formatPrice(origPrice)}</span>}
+              {discountPercent > 0 && <span className="pdp-discount-pill">{discountPercent}% off</span>}
             </div>
+            <p className="pdp-tax-note">Inclusive of GST · Delivery charge quoted after you order</p>
 
-            {/* Pricing */}
-            <div style={{ display: "flex", alignItems: "baseline", gap: "14px", marginBottom: "24px", paddingBottom: "24px", borderBottom: "1px solid var(--color-border-light)" }}>
-              <span style={{ fontFamily: "var(--font-sans)", fontSize: "2rem", fontWeight: "700", color: "var(--color-primary-darker)" }}>
-                {formatPrice(product.price)}
-              </span>
-              {product.originalPrice && (
-                <span style={{ fontFamily: "var(--font-sans)", fontSize: "1.25rem", color: "var(--color-text-light)", textDecoration: "line-through" }}>
-                  {formatPrice(product.originalPrice)}
-                </span>
-              )}
-              <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: "var(--color-success)", fontWeight: "700", background: "rgba(60, 126, 67, 0.1)", padding: "4px 10px", borderRadius: "var(--radius-sm)" }}>
-                Includes White-Glove Setup
-              </span>
-            </div>
+            <ProductPurchaseOptions
+              product={product}
+              quantity={quantity}
+              onQuantityChange={setQuantity}
+              onAddToCart={(customOptions, opts) => addToCart({ ...product, ...customOptions }, quantity, opts)}
+              whatsappHref={`https://wa.me/${site.whatsappNumber}?text=${whatsappMessage}`}
+            />
 
-            {/* Description */}
-            <p style={{ fontSize: "1.05rem", lineHeight: "1.75", color: "var(--color-text-body)", marginBottom: "28px" }}>
-              {product.description}
-            </p>
-
-            {/* Specifications Quick Grid */}
-            <div
-              style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", backgroundColor: "var(--color-warm-bg)", padding: "18px 20px", borderRadius: "var(--radius-sm)", border: "1px solid var(--color-border-light)", fontSize: "0.86rem", marginBottom: "30px" }}
-            >
-              <div><strong>Material:</strong> {product.material || 'Seasoned Teak Wood'}</div>
-              <div><strong>Finish:</strong> {product.finish || 'Hand-rubbed Walnut Wax'}</div>
-              <div><strong>Dimensions:</strong> {product.dimensions || 'Custom Heritage Size'}</div>
-              <div><strong>Stock Status:</strong> <span style={{ color: "var(--color-success)", fontWeight: "600" }}>In Stock ({product.stockCount || 5} pieces)</span></div>
-            </div>
-
-            {/* Quantity Selector & Add to Cart */}
-            <div style={{ display: "flex", alignItems: "center", gap: "16px", marginBottom: "20px" }}>
-              <div className="cart-qty-adjuster" style={{ padding: "4px 6px" }}>
-                <button
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  style={{ width: "32px", height: "32px" }}
-                >
-                  −
-                </button>
-                <span style={{ minWidth: "32px", fontSize: "1rem" }}>{quantity}</span>
-                <button
-                  onClick={() => setQuantity(quantity + 1)}
-                  style={{ width: "32px", height: "32px" }}
-                >
-                  +
-                </button>
-              </div>
-
-              <button
-                className="btn btn-primary btn-lg"
-                style={{ flex: "1" }}
-                onClick={() => addToCart(product, quantity)}
-              >
-                <ShoppingBag size={18} /> Add to Shopping Cart
+            <div className="pdp-secondary-actions">
+              <button className={`pdp-wishlist-btn ${isFavorited ? 'active' : ''}`} onClick={() => toggleWishlist(product)}>
+                <Heart size={16} fill={isFavorited ? 'currentColor' : 'none'} /> {isFavorited ? 'Saved to wishlist' : 'Save to wishlist'}
               </button>
-
-              <button
-                className={`card-action-btn ${isFavorited ? 'active' : ''}`}
-                style={{ width: "52px", height: "52px" }}
-                onClick={() => toggleWishlist(product)}
-                title="Save to Wishlist"
-              >
-                <Heart size={20} fill={isFavorited ? 'currentColor' : 'none'} />
+              <button className="pdp-wishlist-btn" onClick={onOpenBookingModal}>
+                <Calendar size={16} /> Book a showroom visit
               </button>
-            </div>
-
-            {/* Secondary Direct Inquiry Buttons */}
-            <div style={{ display: "flex", gap: "12px", marginBottom: "32px", flexWrap: "wrap" }}>
-              <a
-                href={`https://wa.me/918602067751?text=${whatsappMessage}`}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-secondary btn-sm"
-                style={{ flex: "1 1 180px", borderColor: "#25d366", color: "#128c7e", textAlign: "center" }}
-              >
-                <MessageCircle size={16} color="#25d366" /> Inquire on WhatsApp
-              </a>
-
-              <button
-                onClick={onOpenBookingModal}
-                className="btn btn-secondary btn-sm"
-                style={{ flex: "1 1 180px", textAlign: "center" }}
-              >
-                <Calendar size={16} /> Book Private Showroom Visit
-              </button>
-            </div>
-
-            {/* Guarantees Strip */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.85rem", color: "var(--color-text-muted)", paddingTop: "20px", borderTop: "1px solid var(--color-border-light)" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <Truck size={16} color="var(--color-primary)" />
-                <span>Complimentary white-glove delivery across Hyderabad & Chevella region.</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <ShieldCheck size={16} color="var(--color-primary)" />
-                <span>Lifetime authenticity guarantee on solid seasoned teak wood.</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <Sparkles size={16} color="var(--color-primary)" />
-                <span>Custom dimension resizing available on commission for resorts and villas.</span>
-              </div>
             </div>
           </div>
         </div>
@@ -315,7 +200,7 @@ export default function ProductDetailPage({ onOpenBookingModal, onQuickView }) {
                   ))}
                 </div>
                 <span style={{ fontSize: "1.1rem", fontWeight: "700", color: "var(--color-text-main)" }}>
-                  {product.rating} Average Rating
+                  {product.numReviews > 0 ? `${product.rating} Average Rating` : 'No ratings yet'}
                 </span>
               </div>
             </div>
@@ -430,7 +315,7 @@ export default function ProductDetailPage({ onOpenBookingModal, onQuickView }) {
               <span className="section-eyebrow">Harmonious Pairings</span>
               <h2>Complementary Furniture Pieces</h2>
             </div>
-            <div className="products-grid">
+            <div className="yv-products-grid">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} onQuickView={onQuickView} />
               ))}

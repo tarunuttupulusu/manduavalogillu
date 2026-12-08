@@ -1,5 +1,8 @@
-const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const config = require('../config');
+const { JsonFilePersistence, MongoPersistence } = require('./persistence');
 const {
   initialProducts,
   initialUsers,
@@ -7,69 +10,173 @@ const {
   initialAppointments,
   initialInquiries
 } = require('./initialData');
+const defaultContent = require('../../shared/defaultContent.json');
 
 const DB_FILE = path.join(__dirname, 'db.json');
+const LIST_KEYS = ['products', 'users', 'orders', 'appointments', 'inquiries', 'reviews', 'coupons'];
+
+const DEFAULT_SETTINGS = {
+  business: {
+    legalName: 'Manduva Logillu Furnitures',
+    gstin: '',
+    address: '1st Floor, Opp. Gurukul, Moinabad, Chevella Road, Hyderabad, Telangana 500075',
+    state: 'Telangana',
+    stateCode: '36',
+    phone: '+91 8602067751',
+    email: 'care@manduvalogillu.com'
+  },
+  tax: { defaultGstRate: 18 },
+  payments: { codEnabled: true, codLabel: 'Pay on Delivery / Showroom Inspection' },
+  notifications: {
+    ownerEmail: '',
+    ownerWhatsapp: '',
+    emailOwner: true,
+    emailCustomer: true,
+    whatsappOwner: false,
+    whatsappCustomer: false
+  }
+};
+
+const DEFAULT_COUPONS = [
+  {
+    id: 'cpn-hellomanduva',
+    code: 'HELLOMANDUVA',
+    description: 'Flat 10% off your first order',
+    type: 'percent',
+    value: 10,
+    minOrder: 0,
+    maxDiscount: 0,
+    startsAt: '',
+    endsAt: '',
+    usageLimit: 0,
+    usedCount: 0,
+    firstOrderOnly: true,
+    active: true,
+    createdAt: new Date().toISOString()
+  }
+];
+
+// Deep-merge saved values over defaults so newly added default fields always exist.
+// Arrays are replaced as a whole (the saved list wins).
+function mergeDefaults(defaults, saved) {
+  if (Array.isArray(defaults)) return Array.isArray(saved) ? saved : defaults;
+  if (defaults && typeof defaults === 'object') {
+    const out = { ...defaults };
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+      for (const key of Object.keys(saved)) {
+        out[key] = key in defaults ? mergeDefaults(defaults[key], saved[key]) : saved[key];
+      }
+    }
+    return out;
+  }
+  return saved === undefined ? defaults : saved;
+}
+
+const last10 = (phone) => String(phone || '').replace(/\D/g, '').slice(-10);
+const now = () => new Date().toISOString();
+
+function financialYear(date = new Date()) {
+  const y = date.getFullYear();
+  const start = date.getMonth() >= 3 ? y : y - 1; // April – March
+  return `${start}-${String(start + 1).slice(-2)}`;
+}
+
+function seedData() {
+  return {
+    products: [...initialProducts],
+    // Demo accounts (shared demo password) are only created for local development.
+    users: config.isProduction ? [] : [...initialUsers],
+    orders: config.isProduction ? [] : [...initialOrders],
+    appointments: config.isProduction ? [] : [...initialAppointments],
+    inquiries: config.isProduction ? [] : [...initialInquiries],
+    reviews: [],
+    coupons: []
+  };
+}
 
 class DataStore {
   constructor() {
-    this.data = {
-      products: [],
-      users: [],
-      orders: [],
-      appointments: [],
-      inquiries: [],
-      reviews: []
-    };
-    this.init();
+    this.data = seedData();
+    this.persistence = null;
   }
 
-  init() {
-    try {
-      if (fs.existsSync(DB_FILE)) {
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
-        this.data = JSON.parse(raw);
-        // Ensure defaults if empty
-        if (!this.data.products || this.data.products.length === 0) {
-          this.data.products = [...initialProducts];
-        }
-        if (!this.data.users || this.data.users.length === 0) {
-          this.data.users = [...initialUsers];
-        }
-        if (!this.data.orders) this.data.orders = [...initialOrders];
-        if (!this.data.appointments) this.data.appointments = [...initialAppointments];
-        if (!this.data.inquiries) this.data.inquiries = [...initialInquiries];
-        if (!this.data.reviews) this.data.reviews = [];
-        this.save();
-      } else {
-        this.data = {
-          products: [...initialProducts],
-          users: [...initialUsers],
-          orders: [...initialOrders],
-          appointments: [...initialAppointments],
-          inquiries: [...initialInquiries],
-          reviews: []
-        };
-        this.save();
-      }
-    } catch (err) {
-      console.error('Error loading db.json, using initial seed data:', err.message);
-      this.data = {
-        products: [...initialProducts],
-        users: [...initialUsers],
-        orders: [...initialOrders],
-        appointments: [...initialAppointments],
-        inquiries: [...initialInquiries],
-        reviews: []
-      };
+  async init() {
+    if (config.mongoUri) {
+      this.persistence = new MongoPersistence(config.mongoUri, LIST_KEYS);
+    } else {
+      this.persistence = new JsonFilePersistence(DB_FILE);
     }
+
+    let loaded = null;
+    try {
+      loaded = await this.persistence.load();
+    } catch (err) {
+      console.error(config.mongoUri ? 'Could not connect to MongoDB:' : 'Could not read server/data/db.json (fix or restore it; it was not overwritten):', err.message);
+      // Starting on seed data would save over the real data, so stop instead.
+      throw err;
+    }
+
+    if (!loaded && config.mongoUri) {
+      // First start on MongoDB: copy the existing db.json across (one-time migration).
+      const file = new JsonFilePersistence(DB_FILE);
+      loaded = await file.load().catch(() => null);
+      if (loaded) console.log('MongoDB is empty — importing data from server/data/db.json');
+    }
+
+    this.data = { ...seedData(), ...(loaded || {}) };
+    for (const key of LIST_KEYS) if (!Array.isArray(this.data[key])) this.data[key] = [];
+    if (!this.data.products.length) this.data.products = [...initialProducts];
+    if (!this.data.content) this.data.content = {};
+    if (!this.data.counters) this.data.counters = {};
+    if (!this.data.settings) this.data.settings = {};
+    if (!this.data.coupons.length && !this.data.couponsSeeded) {
+      this.data.coupons = DEFAULT_COUPONS.map((c) => ({ ...c }));
+      this.data.couponsSeeded = true;
+    }
+
+    await this.ensureAdminFromEnv();
+    this.save();
+    await this.persistence.flush();
+    console.log(`📦  Data storage: ${this.persistence.name}`);
+  }
+
+  // Creates the admin account from ADMIN_EMAIL / ADMIN_PASSWORD in .env if it does not exist yet.
+  async ensureAdminFromEnv() {
+    const { email, password, name } = config.admin;
+    if (!email) {
+      if (config.isProduction && !this.data.users.some((u) => u.role === 'admin')) {
+        console.warn('⚠️  No admin account exists. Set ADMIN_EMAIL and ADMIN_PASSWORD in server/.env.');
+      }
+      return;
+    }
+    const existing = this.getUserByEmail(email);
+    if (existing) {
+      if (existing.role !== 'admin') existing.role = 'admin';
+      return;
+    }
+    if (!password || password.length < 8) {
+      console.warn('⚠️  ADMIN_PASSWORD must be at least 8 characters — admin account not created.');
+      return;
+    }
+    this.data.users.push({
+      id: 'usr-' + crypto.randomBytes(6).toString('hex'),
+      name,
+      email,
+      passwordHash: await bcrypt.hash(password, 10),
+      role: 'admin',
+      createdAt: now()
+    });
+    console.log(`👤  Admin account created for ${email}`);
   }
 
   save() {
-    try {
-      fs.writeFileSync(DB_FILE, JSON.stringify(this.data, null, 2), 'utf-8');
-    } catch (err) {
-      console.error('Error saving db.json:', err.message);
-    }
+    if (this.persistence) this.persistence.persist(this.data);
+  }
+
+  nextCounter(key, start = 1) {
+    const current = Number(this.data.counters[key]) || start - 1;
+    this.data.counters[key] = current + 1;
+    return current + 1;
   }
 
   // --- Products ---
@@ -156,6 +263,7 @@ class DataStore {
     return list;
   }
 
+
   getProductById(id) {
     return this.data.products.find(p => p.id === id || p.slug === id);
   }
@@ -179,7 +287,8 @@ class DataStore {
   updateProduct(id, updates) {
     const index = this.data.products.findIndex(p => p.id === id);
     if (index === -1) return null;
-    this.data.products[index] = { ...this.data.products[index], ...updates };
+    const { id: _id, ...rest } = updates;
+    this.data.products[index] = { ...this.data.products[index], ...rest };
     this.save();
     return this.data.products[index];
   }
@@ -200,17 +309,14 @@ class DataStore {
     const newReview = {
       id: 'rev-' + Date.now(),
       productId: product.id,
-      rating: Number(reviewData.rating) || 5,
-      userName: reviewData.userName || 'Anonymous Visitor',
+      rating: Math.min(5, Math.max(1, Number(reviewData.rating) || 5)),
+      userName: String(reviewData.userName || 'Anonymous Visitor').slice(0, 80),
       userEmail: reviewData.userEmail || '',
-      comment: reviewData.comment,
-      createdAt: new Date().toISOString()
+      comment: String(reviewData.comment).slice(0, 2000),
+      createdAt: now()
     };
 
-    if (!this.data.reviews) this.data.reviews = [];
     this.data.reviews.push(newReview);
-
-    // recalculate average rating
     const productReviews = this.data.reviews.filter(r => r.productId === product.id);
     const avg = productReviews.reduce((sum, r) => sum + r.rating, 0) / productReviews.length;
     product.rating = Number(avg.toFixed(1));
@@ -223,16 +329,41 @@ class DataStore {
   getProductReviews(productId) {
     const product = this.getProductById(productId);
     if (!product) return [];
-    return (this.data.reviews || []).filter(r => r.productId === product.id);
+    return this.data.reviews.filter(r => r.productId === product.id).map(({ userEmail, ...r }) => r);
+  }
+
+  getAllReviews() {
+    return this.data.reviews.map(r => {
+      const p = this.data.products.find(x => x.id === r.productId);
+      return { ...r, productName: p ? p.name : 'Deleted product' };
+    });
+  }
+
+  deleteReview(id) {
+    const review = this.data.reviews.find(r => r.id === id);
+    if (!review) return false;
+    this.data.reviews = this.data.reviews.filter(r => r.id !== id);
+    const product = this.data.products.find(p => p.id === review.productId);
+    if (product) {
+      const rest = this.data.reviews.filter(r => r.productId === product.id);
+      product.numReviews = rest.length;
+      if (rest.length) product.rating = Number((rest.reduce((s, r) => s + r.rating, 0) / rest.length).toFixed(1));
+    }
+    this.save();
+    return true;
   }
 
   // --- Users ---
   getUserByEmail(email) {
-    return this.data.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    return this.data.users.find(u => u.email.toLowerCase() === String(email).toLowerCase());
+  }
+
+  getUserRecord(id) {
+    return this.data.users.find(u => u.id === id) || null;
   }
 
   getUserById(id) {
-    const user = this.data.users.find(u => u.id === id);
+    const user = this.getUserRecord(id);
     if (!user) return null;
     const { passwordHash, ...safeUser } = user;
     return safeUser;
@@ -241,9 +372,9 @@ class DataStore {
   addUser(userData) {
     const newUser = {
       id: 'usr-' + Date.now(),
-      role: 'customer',
-      createdAt: new Date().toISOString(),
-      ...userData
+      createdAt: now(),
+      ...userData,
+      role: 'customer'
     };
     this.data.users.push(newUser);
     this.save();
@@ -252,7 +383,7 @@ class DataStore {
   }
 
   updateUserProfile(id, updates) {
-    const user = this.data.users.find(u => u.id === id);
+    const user = this.getUserRecord(id);
     if (!user) return null;
     if (updates.name) user.name = updates.name;
     if (updates.phone) user.phone = updates.phone;
@@ -263,19 +394,133 @@ class DataStore {
     return safeUser;
   }
 
-  // --- Orders ---
-  createOrder(orderData) {
-    const orderNumber = 1000 + this.data.orders.length + 1;
-    const newOrder = {
-      id: `ML-ORD-${orderNumber}`,
-      status: 'Placed',
-      paymentStatus: orderData.paymentMethod === 'Cash on Delivery / Showroom' ? 'Pending' : 'Paid',
-      createdAt: new Date().toISOString(),
-      ...orderData
-    };
-    this.data.orders.unshift(newOrder);
+  setPassword(id, passwordHash) {
+    const user = this.getUserRecord(id);
+    if (!user) return false;
+    user.passwordHash = passwordHash;
+    user.passwordChangedAt = now();
     this.save();
-    return newOrder;
+    return true;
+  }
+
+  getAllUsers() {
+    return this.data.users.map(({ passwordHash, ...u }) => {
+      const orders = this.data.orders.filter(o => o.confirmedAt !== undefined || o.status !== 'Awaiting Payment').filter(o =>
+        o.userId === u.id || (o.customer && o.customer.email && u.email && o.customer.email.toLowerCase() === u.email.toLowerCase())
+      );
+      return { ...u, orderCount: orders.length, totalSpent: orders.reduce((s, o) => s + (o.total || 0), 0) };
+    });
+  }
+
+  // --- Orders ---
+  nextOrderNumber() {
+    if (!this.data.counters.order) {
+      const max = this.data.orders.reduce((m, o) => Math.max(m, Number(String(o.id).replace(/\D/g, '')) || 0), 1000);
+      this.data.counters.order = max;
+    }
+    return this.nextCounter('order');
+  }
+
+  /**
+   * @param priced result of pricing.priceOrder
+   * @param {{customer, notes, paymentMethod: 'razorpay'|'cod', userId}} meta
+   */
+  createOrder(priced, { customer, notes, paymentMethod, userId }) {
+    const id = `ML-ORD-${this.nextOrderNumber()}`;
+    const online = paymentMethod === 'razorpay';
+    const order = {
+      id,
+      accessKey: crypto.randomBytes(12).toString('hex'),
+      userId: userId || 'guest',
+      customer,
+      items: priced.items,
+      subtotal: priced.subtotal,
+      discount: priced.discount,
+      coupon: priced.coupon,
+      shippingFee: 0,
+      taxableValue: priced.taxableValue,
+      gst: priced.gst,
+      total: priced.total,
+      paymentMethod: online ? 'Online (Razorpay)' : this.getSettings().payments.codLabel,
+      paymentMode: online ? 'razorpay' : 'cod',
+      paymentStatus: 'Pending',
+      status: online ? 'Awaiting Payment' : 'Placed',
+      freight: { status: 'To be quoted', amount: 0 },
+      payments: [],
+      refunds: [],
+      notes: String(notes || '').slice(0, 2000),
+      statusHistory: [{ status: online ? 'Awaiting Payment' : 'Placed', at: now(), note: online ? 'Waiting for online payment' : 'Order placed (pay on delivery)' }],
+      createdAt: now()
+    };
+    this.data.orders.unshift(order);
+    if (!online) this.confirmOrder(order, { note: 'Order confirmed' });
+    this.save();
+    return order;
+  }
+
+  // Runs once per order, when it is paid online or placed as pay-on-delivery:
+  // reserves stock, counts the coupon use and gives the order an invoice number.
+  confirmOrder(order, { paymentId, amount, note } = {}) {
+    if (paymentId) {
+      if (!order.payments.some((p) => p.id === paymentId)) {
+        order.payments.push({ id: paymentId, kind: 'order', amount: amount || order.total, at: now() });
+      }
+      order.paymentStatus = 'Paid';
+      order.razorpayPaymentId = paymentId;
+    }
+    if (order.confirmedAt) {
+      this.save();
+      return order;
+    }
+    order.confirmedAt = now();
+    if (order.status === 'Awaiting Payment') {
+      order.status = 'Placed';
+      order.statusHistory.push({ status: 'Placed', at: now(), note: note || 'Payment received' });
+    }
+
+    const shortages = [];
+    for (const item of order.items) {
+      const product = this.data.products.find((p) => p.id === item.productId);
+      if (!product || typeof product.stockCount !== 'number') continue;
+      if (product.stockCount < item.quantity) shortages.push(product.name);
+      product.stockCount = Math.max(0, product.stockCount - item.quantity);
+      if (product.stockCount === 0) product.inStock = false;
+    }
+    order.stockDeducted = true;
+    if (shortages.length) {
+      order.statusHistory.push({ status: order.status, at: now(), note: `⚠️ Stock ran out for: ${shortages.join(', ')} — check before dispatch` });
+    }
+
+    if (order.coupon) {
+      const coupon = this.data.coupons.find((c) => c.id === order.coupon.id);
+      if (coupon) coupon.usedCount = (coupon.usedCount || 0) + 1;
+    }
+
+    const fy = financialYear();
+    const seq = this.nextCounter(`invoice-${fy}`);
+    order.invoiceNumber = `ML/${fy}/${String(seq).padStart(4, '0')}`;
+    order.invoiceDate = now();
+    this.save();
+    return order;
+  }
+
+  restoreStock(order) {
+    if (!order.stockDeducted || order.stockRestored) return;
+    for (const item of order.items) {
+      const product = this.data.products.find((p) => p.id === item.productId);
+      if (!product || typeof product.stockCount !== 'number') continue;
+      product.stockCount += item.quantity;
+      if (product.stockCount > 0) product.inStock = true;
+    }
+    order.stockRestored = true;
+  }
+
+  hasConfirmedOrder({ phone, email }) {
+    return this.data.orders.some((o) => {
+      if (!o.confirmedAt || o.status === 'Cancelled') return false;
+      const c = o.customer || {};
+      return (phone && last10(c.phone) === phone) || (email && String(c.email || '').toLowerCase() === email);
+    });
   }
 
   getOrdersByUser(userId) {
@@ -286,27 +531,68 @@ class DataStore {
     return this.data.orders.find(o => o.id === id);
   }
 
+  findOrderByRazorpayOrderId(rzpOrderId) {
+    return this.data.orders.find(o => o.razorpayOrderId === rzpOrderId);
+  }
+
+  findOrderByFreightLinkId(linkId) {
+    return this.data.orders.find(o => o.freight && o.freight.linkId === linkId);
+  }
+
   getAllOrders() {
     return this.data.orders;
   }
 
-  updateOrderStatus(id, { status, paymentStatus }) {
-    const order = this.data.orders.find(o => o.id === id);
-    if (!order) return null;
-    if (status) order.status = status;
-    if (paymentStatus) order.paymentStatus = paymentStatus;
+  updateOrder(order, patch) {
+    Object.assign(order, patch, { updatedAt: now() });
     this.save();
     return order;
   }
 
+  addOrderHistory(order, note, status) {
+    order.statusHistory = order.statusHistory || [];
+    order.statusHistory.push({ status: status || order.status, at: now(), note });
+    this.save();
+  }
+
+  updateOrderStatus(id, { status, paymentStatus, courier, trackingNumber, trackingUrl, adminNotes, note }) {
+    const order = this.getOrderById(id);
+    if (!order) return null;
+    if (!order.statusHistory) {
+      order.statusHistory = [{ status: order.status, at: order.createdAt, note: 'Order placed' }];
+    }
+    const previous = order.status;
+    if (status && status !== order.status) {
+      order.status = status;
+      order.statusHistory.push({ status, at: now(), note: note || '' });
+      if (status === 'Cancelled') this.restoreStock(order);
+      // Re-opening a cancelled order takes its stock back off the shelf.
+      if (previous === 'Cancelled' && order.stockRestored) {
+        for (const item of order.items) {
+          const product = this.data.products.find((p) => p.id === item.productId);
+          if (!product || typeof product.stockCount !== 'number') continue;
+          product.stockCount = Math.max(0, product.stockCount - item.quantity);
+          if (product.stockCount === 0) product.inStock = false;
+        }
+        order.stockRestored = false;
+      }
+      if ((previous === 'Awaiting Payment' || previous === 'Cancelled') && status !== 'Cancelled' && !order.confirmedAt) this.confirmOrder(order, { note: 'Confirmed by admin' });
+    } else if (note) {
+      order.statusHistory.push({ status: order.status, at: now(), note });
+    }
+    if (paymentStatus) order.paymentStatus = paymentStatus;
+    if (courier !== undefined) order.courier = courier;
+    if (trackingNumber !== undefined) order.trackingNumber = trackingNumber;
+    if (trackingUrl !== undefined) order.trackingUrl = trackingUrl;
+    if (adminNotes !== undefined) order.adminNotes = adminNotes;
+    order.updatedAt = now();
+    this.save();
+    return { order, statusChanged: previous !== order.status, previous };
+  }
+
   // --- Appointments / Showroom Visits ---
   createAppointment(aptData) {
-    const newApt = {
-      id: 'apt-' + Date.now(),
-      status: 'Pending',
-      createdAt: new Date().toISOString(),
-      ...aptData
-    };
+    const newApt = { id: 'apt-' + Date.now(), status: 'Pending', createdAt: now(), ...aptData };
     this.data.appointments.unshift(newApt);
     this.save();
     return newApt;
@@ -324,14 +610,16 @@ class DataStore {
     return apt;
   }
 
+  deleteAppointment(id) {
+    const before = this.data.appointments.length;
+    this.data.appointments = this.data.appointments.filter(a => a.id !== id);
+    this.save();
+    return this.data.appointments.length < before;
+  }
+
   // --- Inquiries ---
   createInquiry(inqData) {
-    const newInq = {
-      id: 'inq-' + Date.now(),
-      status: 'New',
-      createdAt: new Date().toISOString(),
-      ...inqData
-    };
+    const newInq = { id: 'inq-' + Date.now(), status: 'New', createdAt: now(), ...inqData };
     this.data.inquiries.unshift(newInq);
     this.save();
     return newInq;
@@ -341,27 +629,133 @@ class DataStore {
     return this.data.inquiries;
   }
 
+  updateInquiryStatus(id, status) {
+    const inq = this.data.inquiries.find(i => i.id === id);
+    if (!inq) return null;
+    inq.status = status;
+    this.save();
+    return inq;
+  }
+
+  deleteInquiry(id) {
+    const before = this.data.inquiries.length;
+    this.data.inquiries = this.data.inquiries.filter(i => i.id !== id);
+    this.save();
+    return this.data.inquiries.length < before;
+  }
+
+  // --- Coupons ---
+  getCoupons() {
+    return this.data.coupons;
+  }
+
+  findCouponByCode(code) {
+    const c = String(code || '').trim().toUpperCase();
+    return this.data.coupons.find(x => x.code.toUpperCase() === c);
+  }
+
+  saveCoupon(input, id) {
+    const code = String(input.code || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (!/^[A-Z0-9_-]{3,30}$/.test(code)) throw new Error('Code must be 3–30 letters, numbers, - or _');
+    const clash = this.findCouponByCode(code);
+    if (clash && clash.id !== id) throw new Error('Another coupon already uses this code');
+    const type = input.type === 'fixed' ? 'fixed' : 'percent';
+    const value = Number(input.value);
+    if (!(value > 0) || (type === 'percent' && value > 100)) throw new Error('Enter a valid discount value');
+    const clean = {
+      code,
+      description: String(input.description || ''),
+      type,
+      value,
+      minOrder: Number(input.minOrder) || 0,
+      maxDiscount: Number(input.maxDiscount) || 0,
+      startsAt: input.startsAt || '',
+      endsAt: input.endsAt || '',
+      usageLimit: Number(input.usageLimit) || 0,
+      firstOrderOnly: !!input.firstOrderOnly,
+      active: input.active !== false
+    };
+    if (id) {
+      const existing = this.data.coupons.find(c => c.id === id);
+      if (!existing) return null;
+      Object.assign(existing, clean, { updatedAt: now() });
+      this.save();
+      return existing;
+    }
+    const coupon = { id: 'cpn-' + Date.now(), usedCount: 0, createdAt: now(), ...clean };
+    this.data.coupons.unshift(coupon);
+    this.save();
+    return coupon;
+  }
+
+  deleteCoupon(id) {
+    const before = this.data.coupons.length;
+    this.data.coupons = this.data.coupons.filter(c => c.id !== id);
+    this.save();
+    return this.data.coupons.length < before;
+  }
+
+  // --- Settings (business / GST / payments / alerts) ---
+  getSettings() {
+    return mergeDefaults(DEFAULT_SETTINGS, this.data.settings || {});
+  }
+
+  updateSettings(section, value) {
+    if (!(section in DEFAULT_SETTINGS) || !value || typeof value !== 'object') return null;
+    this.data.settings = { ...this.data.settings, [section]: value };
+    this.save();
+    return this.getSettings();
+  }
+
+  // --- Website Content (CMS) ---
+  getContent() {
+    return mergeDefaults(defaultContent, this.data.content || {});
+  }
+
+  updateContentSection(section, value) {
+    if (!(section in defaultContent)) return null;
+    this.data.content = { ...this.data.content, [section]: value };
+    this.data.contentUpdatedAt = now();
+    this.save();
+    return this.getContent()[section];
+  }
+
+  resetContentSection(section) {
+    if (!(section in defaultContent)) return null;
+    const { [section]: _removed, ...rest } = this.data.content || {};
+    this.data.content = rest;
+    this.save();
+    return this.getContent()[section];
+  }
+
   // --- Admin Stats ---
   getAdminStats() {
-    const totalOrders = this.data.orders.length;
-    const totalRevenue = this.data.orders.reduce((sum, o) => sum + (o.total || 0), 0);
-    const totalProducts = this.data.products.length;
-    const totalUsers = this.data.users.length;
-    const totalAppointments = this.data.appointments.length;
-    const pendingAppointments = this.data.appointments.filter(a => a.status === 'Pending').length;
-    const recentOrders = this.data.orders.slice(0, 5);
-
+    const real = this.data.orders.filter(o => o.status !== 'Awaiting Payment');
+    const paidRevenue = real
+      .filter(o => o.status !== 'Cancelled')
+      .reduce((sum, o) => sum + (o.total || 0) + (o.freight && o.freight.status === 'Paid' ? Number(o.freight.amount) || 0 : 0), 0);
+    const ordersByStatus = real.reduce((acc, o) => {
+      acc[o.status] = (acc[o.status] || 0) + 1;
+      return acc;
+    }, {});
     return {
-      totalOrders,
-      totalRevenue,
-      totalProducts,
-      totalUsers,
-      totalAppointments,
-      pendingAppointments,
-      recentOrders
+      totalOrders: real.length,
+      awaitingPayment: this.data.orders.length - real.length,
+      totalRevenue: paidRevenue,
+      totalProducts: this.data.products.length,
+      totalUsers: this.data.users.length,
+      totalAppointments: this.data.appointments.length,
+      pendingAppointments: this.data.appointments.filter(a => a.status === 'Pending').length,
+      recentOrders: real.slice(0, 5),
+      ordersByStatus,
+      freightToQuote: real.filter(o => o.status !== 'Cancelled' && o.freight && o.freight.status === 'To be quoted').length,
+      newInquiries: this.data.inquiries.filter(i => i.status === 'New').length,
+      lowStock: this.data.products.filter(p => !p.inStock || (typeof p.stockCount === 'number' && p.stockCount <= 1)).length,
+      totalReviews: this.data.reviews.length
     };
   }
 }
 
 const store = new DataStore();
 module.exports = store;
+module.exports.financialYear = financialYear;

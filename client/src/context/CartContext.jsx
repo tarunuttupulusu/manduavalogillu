@@ -2,6 +2,16 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const CartContext = createContext();
 
+// Stock helpers shared by product cards, detail page and cart.
+export function isAvailable(product) {
+  if (!product || product.inStock === false) return false;
+  return typeof product.stockCount !== 'number' || product.stockCount > 0;
+}
+
+export function maxQty(product) {
+  return typeof product.stockCount === 'number' ? Math.max(1, product.stockCount) : 20;
+}
+
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => {
     try {
@@ -18,19 +28,21 @@ export function CartProvider({ children }) {
     localStorage.setItem('ml_react_cart', JSON.stringify(cartItems));
   }, [cartItems]);
 
-  const addToCart = (product, quantity = 1) => {
+  // options.silent: add without opening the cart drawer (used by "Buy it now").
+  const addToCart = (product, quantity = 1, options = {}) => {
+    if (!isAvailable(product)) return;
     setCartItems(prev => {
       const existing = prev.find(item => item.id === product.id);
       if (existing) {
         return prev.map(item =>
           item.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, ...product, quantity: Math.min(maxQty(product), item.quantity + quantity) }
             : item
         );
       }
-      return [...prev, { ...product, quantity }];
+      return [...prev, { ...product, quantity: Math.min(maxQty(product), quantity) }];
     });
-    setIsCartOpen(true);
+    if (!options.silent) setIsCartOpen(true);
   };
 
   const removeFromCart = (productId) => {
@@ -44,7 +56,7 @@ export function CartProvider({ children }) {
     }
     setCartItems(prev =>
       prev.map(item =>
-        item.id === productId ? { ...item, quantity } : item
+        item.id === productId ? { ...item, quantity: Math.min(maxQty(item), quantity) } : item
       )
     );
   };
@@ -55,10 +67,9 @@ export function CartProvider({ children }) {
 
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const FREE_SHIPPING_THRESHOLD = 10000;
-  const freeShippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const shippingFee = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : 750;
-  const grandTotal = subtotal + shippingFee;
+  // Delivery is quoted after the order (paid separately via a payment link),
+  // and the final price, coupon and GST are always worked out by the server at checkout.
+  const grandTotal = subtotal;
 
   const openCart = () => setIsCartOpen(true);
   const closeCart = () => setIsCartOpen(false);
@@ -72,9 +83,6 @@ export function CartProvider({ children }) {
     clearCart,
     totalItems,
     subtotal,
-    freeShippingRemaining,
-    freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
-    shippingFee,
     grandTotal,
     isCartOpen,
     openCart,

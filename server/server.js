@@ -3,16 +3,28 @@ const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 const morgan = require('morgan');
-require('dotenv').config();
-
+const config = require('./config');
+const store = require('./data/store');
 const apiRoutes = require('./routes/api');
 
 const app = express();
-const PORT = process.env.PORT || 5001;
+const PORT = config.port;
+
+// Behind a host's proxy (Render, Railway, Nginx) so req.ip is the visitor's address.
+app.set('trust proxy', 1);
 
 // Middleware
-app.use(cors());
-app.use(express.json());
+app.use(cors(config.isProduction ? { origin: config.siteUrl } : undefined));
+// Big bodies only for CMS image uploads; everything else stays small.
+app.use('/api/media', express.json({ limit: '15mb' }));
+// Keep the raw body so Razorpay webhook signatures can be checked.
+app.use(express.json({ limit: '1mb', verify: (req, res, buf) => { req.rawBody = buf; } }));
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  next();
+});
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
 
@@ -34,6 +46,13 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Serve the CMS / Admin Portal build from admin/dist at /cms
+const adminDistPath = path.join(__dirname, '../admin/dist');
+if (fs.existsSync(adminDistPath)) {
+  app.use('/cms', express.static(adminDistPath));
+  app.get('/cms/*', (req, res) => res.sendFile(path.join(adminDistPath, 'index.html')));
+}
+
 // Serve Production React Frontend from client/dist if present
 const distPath = path.join(__dirname, '../client/dist');
 if (fs.existsSync(distPath)) {
@@ -54,16 +73,21 @@ app.use((err, req, res, next) => {
   console.error('Unhandled Server Error:', err);
   res.status(err.status || 500).json({
     message: err.message || 'Internal Server Error',
-    error: process.env.NODE_ENV === 'production' ? {} : err.stack
+    error: config.isProduction ? {} : err.stack
   });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+store.init().then(() => app.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
   console.log(`🛋️  MANDUVA LOGILLU FURNITURES - MERN API SERVER`);
   console.log(`📍  Resort & Farm Furnitures — Moinabad, Hyderabad`);
   console.log(`🚀  Server running on http://localhost:${PORT}`);
   console.log(`📡  Local IPv4: http://127.0.0.1:${PORT}`);
   console.log(`📡  API Base: http://localhost:${PORT}/api`);
+  const on = (v) => (v ? 'on' : 'off (not set up)');
+  console.log(`💳  Razorpay: ${on(config.integrations.razorpay)} · ✉️  Email: ${on(config.integrations.email)} · 💬 WhatsApp: ${on(config.integrations.whatsapp)}`);
   console.log(`=======================================================`);
+})).catch((err) => {
+  console.error('Server failed to start:', err.message);
+  process.exit(1);
 });

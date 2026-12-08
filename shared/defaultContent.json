@@ -1,0 +1,512 @@
+{
+  "site": {
+    "brandName": "Manduva Logillu",
+    "brandTagline": "Resort & Farm Furnitures",
+    "logo": "/images/logo.jpg",
+    "phone": "+91 8602067751",
+    "whatsappNumber": "918602067751",
+    "whatsappMessage": "Hello Manduva Logillu Furnitures! I am browsing your handcrafted vintage resort and farm collection and would like to inquire about pricing, custom pieces, and showroom availability.",
+    "email": "care@manduvalogillu.com",
+    "instagramHandle": "@manduva_logillu_furnitures",
+    "instagramFollowers": "15.4K",
+    "instagramUrl": "https://www.instagram.com/manduva_logillu_furnitures/",
+    "facebookUrl": "https://facebook.com",
+    "pinterestUrl": "https://pinterest.com",
+    "youtubeUrl": "https://youtube.com",
+    "mapsUrl": "https://maps.app.goo.gl/z2imCBr4NeTZqk3SA?g_st=ic",
+    "mapEmbedQuery": "Moinabad Chevella Telangana 500075"
+  },
+  "announcement": {
+    "enabled": false,
+    "text": "Flat 10% OFF on your first order using code-",
+    "highlight": "HELLOMANDUVA",
+    "suffix": "at checkout."
+  },
+  "navigation": {
+    "categoryMenu": [
+      {
+        "name": "Haveli Doors & Windows",
+        "path": "/shop?category=doors",
+        "image": "/images/catalog/manduva-code-5.jpg",
+        "badge": "Rare Antique"
+      },
+      {
+        "name": "Tribal Totems & Pillars",
+        "path": "/shop?category=totems",
+        "image": "/images/product-totem.jpg",
+        "badge": "Rare"
+      },
+      {
+        "name": "Courtyard Swings (Jhula)",
+        "path": "/shop?category=swings",
+        "image": "/images/product-jhula.jpg",
+        "badge": "Heritage"
+      },
+      {
+        "name": "Damchiya Bridal Chests",
+        "path": "/shop?category=cabinets",
+        "image": "/images/product-damchiya.jpg",
+        "badge": "Antique"
+      },
+      {
+        "name": "Carved Tribal Pillars",
+        "path": "/shop?category=totems",
+        "image": "/images/product-bull-pillar.jpg",
+        "badge": ""
+      },
+      {
+        "name": "Showcase Almirahs",
+        "path": "/shop?category=almirah",
+        "image": "/images/product-almirah.jpg",
+        "badge": ""
+      },
+      {
+        "name": "Vintage Mirrors",
+        "path": "/shop?category=mirrors",
+        "image": "/images/product-mirror.jpg",
+        "badge": ""
+      },
+      {
+        "name": "Carved Sofa Sets",
+        "path": "/shop?category=sofas",
+        "image": "/images/product-sofa.jpg",
+        "badge": ""
+      },
+      {
+        "name": "Dining Tables",
+        "path": "/shop?category=tables",
+        "image": "/images/product-table.jpg",
+        "badge": ""
+      },
+      {
+        "name": "Chairs & Rockers",
+        "path": "/shop?category=chairs",
+        "image": "/images/product-chair.jpg",
+        "badge": ""
+      }
+    ],
+    "materialMenu": [
+      {
+        "name": "Brass & Metal",
+        "path": "/shop?material=brass",
+        "image": "/images/product-brass-uruli.jpg"
+      },
+      {
+        "name": "Pure Kansa Bronze",
+        "path": "/shop?material=kansa",
+        "image": "/images/product-kansa-set.jpg"
+      },
+      {
+        "name": "Ceramic & Clay",
+        "path": "/shop?material=clay",
+        "image": "/images/product-terracotta-urn.jpg"
+      },
+      {
+        "name": "Stone & Marble",
+        "path": "/shop?material=stone",
+        "image": "/images/product-marble-platter.jpg"
+      },
+      {
+        "name": "Wood & Teak",
+        "path": "/shop?material=wood",
+        "image": "/images/product-totem.jpg"
+      },
+      {
+        "name": "Fabric & Textile",
+        "path": "/shop?material=textile",
+        "image": "/images/product-kilim-rug.jpg"
+      },
+      {
+        "name": "Rattan & Cane",
+        "path": "/shop?material=cane",
+        "image": "/images/product-cane-screen.jpg"
+      }
+    ]
+  },
+  "home": {
+    "hero": {
+      "image": "/images/hero-banner.jpg",
+      "alt": "Manduva Logillu Resort and Farm Furnitures",
+      "link": "/shop"
+    },
+    "categories": {
+      "eyebrow": "Explore Collections",
+      "title": "Curated by Heritage Categories",
+      "subtitle": "Designed specifically for resort estates, farmhouse verandas, and luxury residences.",
+      "items": [
+        {
+          "name": "Haveli Doors & Frames",
+          "slug": "doors",
+          "image": "/images/doors/manduva-door-7.jpg",
+          "label": "Antique Rajput Havelis"
+        },
+        {
+          "name": "Tribal Totems & Carvings",
+          "slug": "totems",
+          "image": "/images/product-totem.jpg",
+          "label": "Rare Naga Antiques"
+        },
+        {
+          "name": "Courtyard Swings (Jhula)",
+          "slug": "swings",
+          "image": "/images/product-jhula.jpg",
+          "label": "Cast Brass Chain Oonjal"
+        },
+        {
+          "name": "Damchiya Bridal Chests",
+          "slug": "cabinets",
+          "image": "/images/product-damchiya.jpg",
+          "label": "Elephant Relief & Mirror Work"
+        },
+        {
+          "name": "Carved Tribal Pillars",
+          "slug": "totems",
+          "image": "/images/product-bull-pillar.jpg",
+          "label": "Scorched Wood Totem Art"
+        },
+        {
+          "name": "Showcase Almirahs",
+          "slug": "almirah",
+          "image": "/images/product-almirah.jpg",
+          "label": "Aged Teak Wood"
+        },
+        {
+          "name": "Vintage Mirrors",
+          "slug": "mirrors",
+          "image": "/images/product-mirror.jpg",
+          "label": "Gold-leaf & Reclaimed Wood"
+        },
+        {
+          "name": "Carved Sofa Sets",
+          "slug": "sofas",
+          "image": "/images/product-sofa.jpg",
+          "label": "3+1+1 Heritage Living"
+        },
+        {
+          "name": "Farmhouse Dining Tables",
+          "slug": "tables",
+          "image": "/images/product-table.jpg",
+          "label": "Solid Teak 6-Seater"
+        }
+      ]
+    },
+    "featured": {
+      "eyebrow": "Signature Curations",
+      "title": "Featured Resort & Farm Furnitures",
+      "subtitle": "Our most sought-after handcrafted pieces, currently showcased at our Moinabad gallery.",
+      "count": 6,
+      "buttonText": "View All Handcrafted Masterpieces"
+    },
+    "story": {
+      "image": "/images/hero-banner.jpg",
+      "eyebrow": "The Artisan Legacy",
+      "title": "The Soul of Manduva Logillu",
+      "paragraphs": [
+        "In Telugu architectural heritage, a *Manduva Logillu* represents the majestic courtyard home — built with robust carved timber pillars, brass hardware, and breezy verandas that welcome generations of family gatherings.",
+        "At our showroom in Moinabad, Hyderabad, we carry this soul forward. Every showcase almirah, antique mirror, and carved sofa is constructed from seasoned teak and reclaimed wood by master artisans who have perfected joinery techniques over decades."
+      ],
+      "primaryButton": "Read Our Heritage Story",
+      "secondaryButton": "Visit Us in Moinabad"
+    },
+    "testimonials": {
+      "eyebrow": "Client Reverence",
+      "title": "Words from Farmhouse & Resort Owners",
+      "subtitle": "Cherished homes across Hyderabad, Chevella, and Jubilee Hills furnished by Manduva Logillu.",
+      "items": [
+        {
+          "name": "Priya Sharma",
+          "location": "Jubilee Hills, Hyderabad",
+          "text": "The Royal Carved Showcase Almirah we acquired for our villa is breathtaking. The depth of the floral carvings and the solid teak construction easily matches heirloom antique pieces from royal dynasties.",
+          "stars": 5,
+          "item": "Purchased Showcase Almirah",
+          "image": "/images/product-almirah.jpg",
+          "link": "/shop?category=almirah"
+        },
+        {
+          "name": "Rajesh & Malini Reddy",
+          "location": "Farmhouse, Moinabad",
+          "text": "Living right in Moinabad, visiting their first-floor showroom opposite Gurukul was an incredible experience. We furnished our entire weekend resort veranda with their cane chairs and carved dining table. Top craftsmanship!",
+          "stars": 5,
+          "item": "Purchased Dining Set & Rocking Chairs",
+          "image": "/images/product-table.jpg",
+          "link": "/shop?category=tables"
+        },
+        {
+          "name": "Vikramaditya Rao",
+          "location": "Gachibowli, Hyderabad",
+          "text": "Manduva Logillu brings back the authentic warmth of courtyard architecture. The antique wall mirror is the centerpiece of our formal living space. Seamless delivery and setup as well.",
+          "stars": 5,
+          "item": "Purchased Antique Ornate Wall Mirror",
+          "image": "/images/product-mirror.jpg",
+          "link": "/shop?category=mirrors"
+        }
+      ]
+    },
+    "reels": {
+      "title": "WATCH & BUY",
+      "subtitle": "See our pieces up close and shop them in one tap."
+    },
+    "newsletter": {
+      "title": "Stay in Our Inner Circle",
+      "text": "Subscribe to receive first access to rare antique consignments, private showroom previews, and farmhouse design notes.",
+      "successText": "✨ Thank you! You've joined the Manduva Logillu heritage circle."
+    }
+  },
+  "about": {
+    "header": {
+      "eyebrow": "The Artisan Origin",
+      "title": "The Heritage of Manduva Logillu",
+      "text": "Reviving the majestic grandeur of South Indian courtyard estates and royal resort living from our showroom in Moinabad, Hyderabad."
+    },
+    "story": {
+      "eyebrow": "Architectural Legacy",
+      "title": "The Open Courtyard & The Carved Pillar",
+      "image": "/images/hero-banner.jpg",
+      "paragraphs": [
+        "A *Manduva Logillu* is one of the most celebrated domestic architectural typologies of South India. Built around an inner open-to-sky impluvium with rain-draining granite basins, these ancestral homes were held up by monumental carved teakwood pillars.",
+        "Every furniture piece in our boutique is conceptualized to fit harmoniously into this heritage aesthetic — pieces with weight, historic gravitas, tactile timber grain, and brass hardware that age with dignity."
+      ],
+      "highlights": [
+        "Hand-Selected Teak",
+        "Zero Particle Board",
+        "Generational Heirloom"
+      ]
+    },
+    "stats": [
+      {
+        "value": "15.4K+",
+        "label": "Instagram Enthusiasts"
+      },
+      {
+        "value": "500+",
+        "label": "Resorts & Farmhouses"
+      },
+      {
+        "value": "100%",
+        "label": "Solid Teak & Reclaimed"
+      },
+      {
+        "value": "50+",
+        "label": "Artisan Guild Craftsmen"
+      }
+    ],
+    "showroom": {
+      "eyebrow": "Experience In Person",
+      "title": "The Moinabad Showroom Experience",
+      "image": "/images/product-almirah.jpg",
+      "paragraphs": [
+        "Located on the **1st floor opposite to Gurukul in Moinabad**, Chevella Road, our gallery is a sanctuary for architects, resort developers, interior designers, and homeowners who appreciate timber that carries soul.",
+        "Here, you can run your hands along hand-carved floral cornices, test the glide of authentic rocking chairs, and inspect antique mirrors before taking them home."
+      ],
+      "primaryButton": "Book Private Tour",
+      "secondaryButton": "View Showroom Location"
+    }
+  },
+  "contact": {
+    "header": {
+      "eyebrow": "Connect with Our Artisans",
+      "title": "Visit Our Moinabad Showroom",
+      "text": "Whether you are furnishing a weekend farmhouse, a luxury boutique resort, or commissioning a custom carved teakwood piece, we would be delighted to assist you."
+    },
+    "form": {
+      "title": "Send an Inquiry or Custom Commission",
+      "text": "Share your room dimensions, project requirements, or custom wood carving requests. Our master craftsman team responds promptly.",
+      "subjects": [
+        "Custom Furniture Request",
+        "Resort / Farmhouse Bulk Project",
+        "Showroom Visit Question",
+        "Delivery & Installation Inquiry"
+      ],
+      "successText": "✓ Thank you! Your message has been sent to our Moinabad team. We will call you shortly."
+    },
+    "showroom": {
+      "title": "Showroom Location",
+      "name": "Manduva Logillu Furnitures",
+      "addressLines": [
+        "1st Floor, Opposite to Gurukul,",
+        "Moinabad, Chevella, R.R. District — 500075,",
+        "Hyderabad, Telangana, India."
+      ],
+      "hours": [
+        "Monday – Saturday: 10:00 AM – 8:00 PM",
+        "Sunday: 11:00 AM – 6:00 PM"
+      ]
+    }
+  },
+  "footer": {
+    "newsletterDisclaimer": "*By completing this form you're signing up to receive our emails and can unsubscribe at any time",
+    "newsletterSuccess": "✓ Welcome to Manduva Logillu Heritage Circle! You'll receive exclusive lookbooks & antique arrivals.",
+    "artImage": "/images/footer-crane-art.jpg",
+    "linksColumn1": [
+      {
+        "name": "Our Story",
+        "path": "/about"
+      },
+      {
+        "name": "Inspiration Look Book",
+        "path": "/shop"
+      },
+      {
+        "name": "Restoration Services",
+        "path": "/contact"
+      },
+      {
+        "name": "Heritage FAQs",
+        "path": "/about"
+      },
+      {
+        "name": "Home decor store in Hyderabad",
+        "path": "/shop"
+      },
+      {
+        "name": "Furniture store in Hyderabad",
+        "path": "/shop"
+      }
+    ],
+    "linksColumn2": [
+      {
+        "name": "Track Order",
+        "path": "/track-order"
+      },
+      {
+        "name": "Return & Exchange",
+        "path": "/policies/returns"
+      },
+      {
+        "name": "Refund Policy",
+        "path": "/policies/refund"
+      },
+      {
+        "name": "Shipping Policy",
+        "path": "/policies/shipping"
+      },
+      {
+        "name": "Terms & Conditions",
+        "path": "/policies/terms"
+      },
+      {
+        "name": "Privacy Policy",
+        "path": "/policies/privacy"
+      }
+    ],
+    "storeHeading": "Our Store",
+    "addressLines": [
+      "Manduva Logillu, 1st Floor",
+      "Opp. to Gurukul, Moinabad",
+      "Chevella Road, Hyderabad, 500075"
+    ],
+    "copyright": "Copyright © 2026 Manduva Logillu Furnitures.",
+    "tagline": "Crafted for Resort, Farmhouse & Heritage Living 🇮🇳"
+  },
+  "policies": {
+    "lastUpdated": "December 2026",
+    "pages": [
+      {
+        "slug": "shipping",
+        "title": "Shipping Policy",
+        "sections": [
+          {
+            "heading": "Where we deliver",
+            "body": "We deliver across India. Every piece is packed by hand and handled by our own team or a trusted furniture logistics partner."
+          },
+          {
+            "heading": "Delivery charges",
+            "body": "Furniture varies a lot in size and weight, so the delivery charge is **quoted after you order**. Within one working day we message you the exact charge for your address, with a secure payment link.\n\nYour order total at checkout does not include delivery."
+          },
+          {
+            "heading": "Delivery time",
+            "body": "Ready pieces usually leave our Hyderabad workshop within 3–7 working days of payment. Transit takes 2–10 days depending on your city. Made-to-order pieces take longer; we will tell you the timeline before dispatch."
+          },
+          {
+            "heading": "Tracking",
+            "body": "Once your order is dispatched you will receive the courier name and tracking number by email. You can also see it any time on the Track Order page."
+          }
+        ]
+      },
+      {
+        "slug": "returns",
+        "title": "Return & Exchange",
+        "sections": [
+          {
+            "heading": "Inspect on delivery",
+            "body": "Please check your piece when it arrives. If anything is damaged in transit, note it on the delivery receipt and send us photos on WhatsApp within 48 hours."
+          },
+          {
+            "heading": "Returns",
+            "body": "Because our pieces are antique, reclaimed or handmade, small marks, knots and variations in colour are part of their character and are not defects.\n\nIf a piece arrives damaged or is not what you ordered, we will repair, replace or refund it."
+          },
+          {
+            "heading": "Exchanges",
+            "body": "Exchanges are possible within 7 days of delivery for unused pieces in their original condition. Return transport is paid by the customer unless the piece was damaged or incorrect."
+          },
+          {
+            "heading": "Not returnable",
+            "body": "Custom-made, resized or restored-to-order pieces cannot be returned unless they are damaged."
+          }
+        ]
+      },
+      {
+        "slug": "refund",
+        "title": "Refund Policy",
+        "sections": [
+          {
+            "heading": "How refunds are paid",
+            "body": "Approved refunds go back to the original payment method. Online payments are refunded through Razorpay and usually reach your account in 5–7 working days."
+          },
+          {
+            "heading": "Cancellations",
+            "body": "You can cancel an order before it is dispatched for a full refund. Once a piece has been dispatched, the Return & Exchange policy applies."
+          },
+          {
+            "heading": "Delivery charges",
+            "body": "Delivery charges are refunded only when the piece was damaged or incorrect."
+          }
+        ]
+      },
+      {
+        "slug": "terms",
+        "title": "Terms & Conditions",
+        "sections": [
+          {
+            "heading": "About these terms",
+            "body": "By placing an order on this website you agree to these terms. The website is run by Manduva Logillu Furnitures, Hyderabad, Telangana."
+          },
+          {
+            "heading": "Products and prices",
+            "body": "Prices are in Indian Rupees and include GST. Because many pieces are one of a kind, photographs may differ slightly from the piece you receive in grain, colour and patina."
+          },
+          {
+            "heading": "Orders",
+            "body": "An order is confirmed once payment is received (or, for Cash on Delivery, once we accept it). We may cancel an order and refund in full if a piece is no longer available or a price was shown in error."
+          },
+          {
+            "heading": "Governing law",
+            "body": "These terms are governed by the laws of India. Disputes fall under the courts of Hyderabad, Telangana."
+          }
+        ]
+      },
+      {
+        "slug": "privacy",
+        "title": "Privacy Policy",
+        "sections": [
+          {
+            "heading": "What we collect",
+            "body": "When you order, book a visit or send an enquiry we collect your name, phone number, email address and delivery address."
+          },
+          {
+            "heading": "How we use it",
+            "body": "We use your details only to process orders, arrange delivery, send order updates by email or WhatsApp, and reply to your enquiries. We never sell your data."
+          },
+          {
+            "heading": "Payments",
+            "body": "Online payments are handled by Razorpay. We never see or store your card or bank details."
+          },
+          {
+            "heading": "Your choices",
+            "body": "You can ask us to update or delete your details at any time by email or WhatsApp."
+          }
+        ]
+      }
+    ]
+  }
+}

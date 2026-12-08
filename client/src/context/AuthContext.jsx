@@ -50,13 +50,8 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const demoLogin = async (role = 'admin') => {
-    if (role === 'admin') {
-      return login('admin@manduvalogillu.com', 'password123');
-    } else {
-      return login('priya@example.com', 'password123');
-    }
-  };
+  // Demo shopper account only. Admins sign in through the separate CMS portal.
+  const demoLogin = async () => login('priya@example.com', 'password123');
 
   const openAuthModal = (tab = 'login') => {
     setAuthModalTab(tab);

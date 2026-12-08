@@ -91,8 +91,29 @@ export const api = {
     return request('/orders/my-orders');
   },
 
-  async getOrder(id) {
-    return request(`/orders/${id}`);
+  async getOrder(id, key) {
+    return request(`/orders/${encodeURIComponent(id)}${key ? `?key=${encodeURIComponent(key)}` : ''}`);
+  },
+
+  async trackOrder(orderId, phone) {
+    return request('/orders/track', { method: 'POST', body: JSON.stringify({ orderId, phone }) });
+  },
+
+  async retryPayment(id, key) {
+    return request(`/orders/${encodeURIComponent(id)}/pay`, { method: 'POST', body: JSON.stringify({ key }) });
+  },
+
+  // Checkout
+  async getCheckoutConfig() {
+    return request('/checkout/config');
+  },
+
+  async getQuote(payload) {
+    return request('/checkout/quote', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  async verifyPayment(payload) {
+    return request('/payments/razorpay/verify', { method: 'POST', body: JSON.stringify(payload) });
   },
 
   // Showroom Visit Appointments

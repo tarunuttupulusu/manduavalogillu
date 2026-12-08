@@ -3,14 +3,14 @@ import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, ArrowRight } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { useWishlist } from '../context/WishlistContext';
-import { useCart } from '../context/CartContext';
+import { useCart, isAvailable } from '../context/CartContext';
 
 export default function WishlistPage({ onQuickView }) {
   const { wishlist } = useWishlist();
   const { addToCart } = useCart();
 
   const handleAddAll = () => {
-    wishlist.forEach(item => addToCart(item, 1));
+    wishlist.filter(isAvailable).forEach(item => addToCart(item, 1));
   };
 
   return (

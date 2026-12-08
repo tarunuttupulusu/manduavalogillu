@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X, ShoppingBag, Heart, Star, Check } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { useCart, isAvailable, maxQty } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 
 export default function QuickViewModal({ product, onClose }) {
@@ -99,15 +99,16 @@ export default function QuickViewModal({ product, onClose }) {
                 <div className="cart-qty-adjuster">
                   <button onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
                   <span>{qty}</span>
-                  <button onClick={() => setQty(qty + 1)}>+</button>
+                  <button onClick={() => setQty(Math.min(maxQty(product), qty + 1))}>+</button>
                 </div>
 
                 <button
                   className="btn btn-primary"
                   style={{ flex: "1" }}
                   onClick={handleAdd}
+                  disabled={!isAvailable(product)}
                 >
-                  <ShoppingBag size={16} /> Add to Cart
+                  <ShoppingBag size={16} /> {isAvailable(product) ? 'Add to Cart' : 'Sold Out'}
                 </button>
 
                 <button

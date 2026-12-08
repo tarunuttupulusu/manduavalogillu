@@ -168,7 +168,7 @@ export default function ProfilePage() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--color-border-light)", paddingTop: "10px", fontSize: "0.88rem" }}>
                       <span style={{ fontWeight: "700", color: "var(--color-primary-darker)" }}>{formatPrice(order.total)}</span>
                       <Link
-                        to={`/order-success/${order.id}`}
+                        to={`/order-success/${encodeURIComponent(order.id)}?key=${order.accessKey || ''}`}
                         style={{ color: "var(--color-primary)", fontSize: "0.8rem", fontWeight: "600" }}
                       >
                         View Order Receipt →

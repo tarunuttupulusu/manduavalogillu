@@ -2,12 +2,16 @@ import React, { useState } from 'react';
 import { MapPin, Phone, Clock, Mail, MessageCircle, Send, CheckCircle, ExternalLink } from 'lucide-react';
 import InstagramIcon from '../components/InstagramIcon';
 import { api } from '../services/api';
+import { useContent } from '../context/ContentContext';
 
 export default function ContactPage() {
+  const { contact, site } = useContent();
+  const { header, form, showroom } = contact;
+  const phoneHref = 'tel:' + String(site.phone).replace(/[^+\d]/g, '');
   const [inquiryName, setInquiryName] = useState('');
   const [inquiryPhone, setInquiryPhone] = useState('');
   const [inquiryEmail, setInquiryEmail] = useState('');
-  const [inquirySubject, setInquirySubject] = useState('Custom Furniture Request');
+  const [inquirySubject, setInquirySubject] = useState('');
   const [inquiryMessage, setInquiryMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [sentSuccess, setSentSuccess] = useState(false);
@@ -22,7 +26,7 @@ export default function ContactPage() {
         name: inquiryName,
         phone: inquiryPhone,
         email: inquiryEmail,
-        subject: inquirySubject,
+        subject: inquirySubject || form.subjects[0] || 'General Inquiry',
         message: inquiryMessage
       });
       setSentSuccess(true);
@@ -39,13 +43,11 @@ export default function ContactPage() {
       {/* Header */}
       <div style={{ backgroundColor: "var(--color-warm-bg)", borderBottom: "1px solid var(--color-border)", padding: "60px 0 50px" }}>
         <div className="container" style={{ textAlign: "center", maxWidth: "760px" }}>
-          <span className="section-eyebrow">Connect with Our Artisans</span>
+          <span className="section-eyebrow">{header.eyebrow}</span>
           <h1 style={{ fontSize: "clamp(2.2rem, 3.8vw, 3.2rem)", marginBottom: "14px" }}>
-            Visit Our Moinabad Showroom
+            {header.title}
           </h1>
-          <p style={{ color: "var(--color-text-body)", fontSize: "1.05rem" }}>
-            Whether you are furnishing a weekend farmhouse, a luxury boutique resort, or commissioning a custom carved teakwood piece, we would be delighted to assist you.
-          </p>
+          <p style={{ color: "var(--color-text-body)", fontSize: "1.05rem" }}>{header.text}</p>
         </div>
       </div>
 
@@ -54,15 +56,15 @@ export default function ContactPage() {
           {/* Left: Contact & Custom Commission Form */}
           <div style={{ background: "#ffffff", padding: "40px", borderRadius: "var(--radius-sm)", border: "1px solid var(--color-border-light)", boxShadow: "var(--shadow-subtle)" }}>
             <h3 style={{ fontFamily: "var(--font-serif-header)", fontSize: "1.6rem", marginBottom: "10px" }}>
-              Send an Inquiry or Custom Commission
+              {form.title}
             </h3>
             <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", marginBottom: "24px" }}>
-              Share your room dimensions, project requirements, or custom wood carving requests. Our master craftsman team responds promptly.
+              {form.text}
             </p>
 
             {sentSuccess && (
               <div style={{ background: "rgba(60, 126, 67, 0.1)", borderLeft: "4px solid var(--color-success)", color: "var(--color-success)", padding: "14px", borderRadius: "var(--radius-sm)", marginBottom: "20px" }}>
-                ✓ Thank you! Your message has been sent to our Moinabad team. We will call you shortly.
+                {form.successText}
               </div>
             )}
 
@@ -113,13 +115,12 @@ export default function ContactPage() {
                   <label className="form-label">Inquiry Subject</label>
                   <select
                     className="form-select"
-                    value={inquirySubject}
+                    value={inquirySubject || form.subjects[0] || ''}
                     onChange={(e) => setInquirySubject(e.target.value)}
                   >
-                    <option value="Custom Furniture Request">Custom Furniture Request</option>
-                    <option value="Resort / Farmhouse Bulk Project">Resort / Farmhouse Bulk Project</option>
-                    <option value="Showroom Visit Question">Showroom Visit Question</option>
-                    <option value="Delivery & Installation Inquiry">Delivery & Installation Inquiry</option>
+                    {form.subjects.map((subj) => (
+                      <option key={subj} value={subj}>{subj}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -151,17 +152,17 @@ export default function ContactPage() {
           <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
             <div style={{ background: "var(--color-warm-bg)", padding: "36px", borderRadius: "var(--radius-sm)", border: "1px solid var(--color-border-light)" }}>
               <h3 style={{ fontFamily: "var(--font-serif-header)", fontSize: "1.5rem", marginBottom: "20px" }}>
-                Showroom Location
+                {showroom.title}
               </h3>
 
               <div style={{ display: "flex", gap: "14px", marginBottom: "20px" }}>
                 <MapPin size={22} color="var(--color-primary)" style={{ flexShrink: "0" }} />
                 <div>
-                  <strong style={{ color: "var(--color-text-main)" }}>Manduva Logillu Furnitures</strong>
+                  <strong style={{ color: "var(--color-text-main)" }}>{showroom.name}</strong>
                   <p style={{ color: "var(--color-text-body)", fontSize: "0.92rem", margin: "4px 0 0" }}>
-                    1st Floor, Opposite to Gurukul,<br />
-                    Moinabad, Chevella, R.R. District — 500075,<br />
-                    Hyderabad, Telangana, India.
+                    {showroom.addressLines.map((line, i) => (
+                      <React.Fragment key={i}>{line}{i < showroom.addressLines.length - 1 && <br />}</React.Fragment>
+                    ))}
                   </p>
                 </div>
               </div>
@@ -171,8 +172,8 @@ export default function ContactPage() {
                 <div>
                   <strong style={{ color: "var(--color-text-main)" }}>Direct Desk / Call</strong>
                   <p style={{ margin: "4px 0 0" }}>
-                    <a href="tel:+918602067751" style={{ color: "var(--color-primary)", fontWeight: "600", fontSize: "1.05rem" }}>
-                      +91 8602067751
+                    <a href={phoneHref} style={{ color: "var(--color-primary)", fontWeight: "600", fontSize: "1.05rem" }}>
+                      {site.phone}
                     </a>
                   </p>
                 </div>
@@ -183,15 +184,16 @@ export default function ContactPage() {
                 <div>
                   <strong style={{ color: "var(--color-text-main)" }}>Operating Hours</strong>
                   <p style={{ color: "var(--color-text-body)", fontSize: "0.9rem", margin: "4px 0 0" }}>
-                    Monday – Saturday: 10:00 AM – 8:00 PM<br />
-                    Sunday: 11:00 AM – 6:00 PM
+                    {showroom.hours.map((line, i) => (
+                      <React.Fragment key={i}>{line}{i < showroom.hours.length - 1 && <br />}</React.Fragment>
+                    ))}
                   </p>
                 </div>
               </div>
 
               <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
                 <a
-                  href="https://wa.me/918602067751"
+                  href={`https://wa.me/${site.whatsappNumber}`}
                   target="_blank"
                   rel="noreferrer"
                   className="btn btn-secondary btn-sm"
@@ -201,7 +203,7 @@ export default function ContactPage() {
                 </a>
 
                 <a
-                  href="https://maps.app.goo.gl/z2imCBr4NeTZqk3SA?g_st=ic"
+                  href={site.mapsUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="btn btn-secondary btn-sm"
@@ -216,12 +218,12 @@ export default function ContactPage() {
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                 <InstagramIcon size={28} color="var(--color-primary)" />
                 <div>
-                  <h4 style={{ fontSize: "1rem", margin: "0" }}>@manduva_logillu_furnitures</h4>
-                  <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>15.4K Vintage & Resort Followers</span>
+                  <h4 style={{ fontSize: "1rem", margin: "0" }}>{site.instagramHandle}</h4>
+                  <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>{site.instagramFollowers} Vintage & Resort Followers</span>
                 </div>
               </div>
               <a
-                href="https://www.instagram.com/manduva_logillu_furnitures/"
+                href={site.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-primary btn-sm"
@@ -236,7 +238,7 @@ export default function ContactPage() {
         <div style={{ borderRadius: "var(--radius-sm)", overflow: "hidden", border: "1px solid var(--color-border)", boxShadow: "var(--shadow-subtle)" }}>
           <iframe
             title="Manduva Logillu Moinabad Location"
-            src="https://maps.google.com/maps?q=Moinabad+Chevella+Telangana+500075&t=&z=14&ie=UTF8&iwloc=&output=embed"
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(site.mapEmbedQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
             width="100%"
             height="380"
             style={{ border: "0", display: "block" }}

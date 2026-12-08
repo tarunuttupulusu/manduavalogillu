@@ -1,106 +1,88 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Eye, ShoppingBag, Star } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { Heart, Eye, Check } from 'lucide-react';
+import { useCart, isAvailable } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 
+// Gallery-style product card: full-bleed photo, name, price and a black "Add To Cart" bar.
 export default function ProductCard({ product, onQuickView }) {
   const { addToCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const [justAdded, setJustAdded] = useState(false);
 
   const isFavorited = isInWishlist(product.id);
+  const available = isAvailable(product);
+  const href = `/product/${product.id || product.slug}`;
+  const formatPrice = (price) => 'Rs. ' + Number(price).toLocaleString('en-IN');
 
-  const formatPrice = (price) => {
-    return '₹' + Number(price).toLocaleString('en-IN');
+  const handleAdd = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!available) return;
+    addToCart(product, 1);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1600);
   };
 
-  const discountPercent = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
-
   return (
-    <div className="product-card">
-      <div className="product-card-image-wrap">
-        <Link to={`/product/${product.id || product.slug}`}>
-          <img
-            src={product.image}
-            alt={product.name}
-            loading="lazy"
-          />
+    <div className={`yellow-verandah-card ${available ? '' : 'is-sold-out'}`}>
+      <div className="yv-card-image-wrap">
+        <Link to={href} className="yv-card-image-link">
+          <img src={product.image} alt={product.name} loading="lazy" className="yv-product-img" />
         </Link>
 
-        {product.badge && (
-          <span className={`product-badge ${product.badge.toLowerCase().includes('sale') ? 'sale' : ''}`}>
-            {product.badge}
-          </span>
-        )}
+        {!available && <span className="yv-sold-out-tag">Sold Out</span>}
 
-        <div className="product-card-actions">
+        {/* Hover actions on desktop */}
+        <div className="yv-floating-actions">
           <button
-            className={`card-action-btn ${isFavorited ? 'active' : ''}`}
+            type="button"
+            className={`yv-icon-btn ${isFavorited ? 'active' : ''}`}
             onClick={(e) => {
               e.preventDefault();
+              e.stopPropagation();
               toggleWishlist(product);
             }}
             title={isFavorited ? 'Remove from wishlist' : 'Save to wishlist'}
             aria-label="Wishlist"
           >
-            <Heart size={16} fill={isFavorited ? 'currentColor' : 'none'} />
+            <Heart size={14} fill={isFavorited ? '#b35d38' : 'none'} color={isFavorited ? '#b35d38' : '#26221d'} />
           </button>
-
           {onQuickView && (
             <button
-              className="card-action-btn"
+              type="button"
+              className="yv-icon-btn"
               onClick={(e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 onQuickView(product);
               }}
               title="Quick view"
               aria-label="Quick View"
             >
-              <Eye size={16} />
+              <Eye size={14} color="#26221d" />
             </button>
           )}
         </div>
       </div>
 
-      <div className="product-card-details">
-        <span className="product-category-label">{product.type || product.category}</span>
-
-        <h3 className="product-card-title">
-          <Link to={`/product/${product.id || product.slug}`}>{product.name}</Link>
+      <div className="yv-card-details">
+        <h3 className="yv-card-title">
+          <Link to={href}>{product.name}</Link>
         </h3>
 
-        <div className="product-rating">
-          <div className="rating-stars">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                size={13}
-                fill={i < Math.floor(product.rating || 5) ? 'currentColor' : 'none'}
-                stroke="currentColor"
-              />
-            ))}
-          </div>
-          <span>({product.numReviews || 12})</span>
-        </div>
-
-        <div className="product-price-row">
-          <span className="price-current">{formatPrice(product.price)}</span>
-          {product.originalPrice && (
-            <span className="price-original">{formatPrice(product.originalPrice)}</span>
-          )}
-          {discountPercent > 0 && (
-            <span className="discount-pill">{discountPercent}% OFF</span>
-          )}
+        <div className="yv-card-price-row">
+          <span className="yv-current-price">{formatPrice(product.price)}</span>
         </div>
 
         <button
-          className="btn btn-secondary btn-sm"
-          style={{ width: "100%", marginTop: "4px" }}
-          onClick={() => addToCart(product, 1)}
+          type="button"
+          className={`yv-add-to-cart-btn ${justAdded ? 'added' : ''}`}
+          onClick={handleAdd}
+          disabled={!available}
+          aria-label={available ? `Add ${product.name} to cart` : `${product.name} is sold out`}
         >
-          <ShoppingBag size={14} /> Add to Cart
+          {!available ? 'Sold Out' : justAdded ? <span className="yv-btn-feedback"><Check size={14} /> Added</span> : 'Add To Cart'}
         </button>
       </div>
     </div>
