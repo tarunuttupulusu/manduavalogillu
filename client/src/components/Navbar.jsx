@@ -180,7 +180,7 @@ export default function Navbar({ onOpenBookingModal }) {
                             style={{ display: "block", padding: "8px 16px", fontSize: "0.84rem", color: "var(--color-primary)", fontWeight: "600" }}
                             onClick={() => setUserDropdownOpen(false)}
                           >
-                            Admin / CMS Portal
+                            Admin Portal
                           </a>
                         )}
                         <button
@@ -702,13 +702,13 @@ export default function Navbar({ onOpenBookingModal }) {
         </div>
       </div>
 
-      {/* Tesu India Floating Browse Pill */}
-      <div className="tesu-floating-pill-wrap">
-        <Link to="/shop" className="tesu-browse-pill">
-          <span className="pill-star">✦</span>
-          <span>Browse this collection?</span>
-        </Link>
-      </div>
+      {/* Round "Browse this collection" button, stacked above WhatsApp on the right */}
+      <Link to="/shop" className="browse-float-btn" title="Browse this collection" aria-label="Browse this collection">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M10 1c.5 5 2 7.6 8 9-6 1.4-7.5 4-8 9-.5-5-2-7.6-8-9 6-1.4 7.5-4 8-9Z" />
+          <path d="M19 14c.25 2.4 1 3.6 4 4.25-3 .65-3.75 1.85-4 4.25-.25-2.4-1-3.6-4-4.25 3-.65 3.75-1.85 4-4.25Z" />
+        </svg>
+      </Link>
 
       {/* Tesu India Mobile Bottom Sticky Navigation Bar */}
       <nav className="tesu-bottom-bar" aria-label="Mobile Bottom Navigation">

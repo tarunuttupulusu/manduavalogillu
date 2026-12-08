@@ -214,11 +214,11 @@ export default function ContactPage() {
             </div>
 
             {/* Instagram Community Banner */}
-            <div style={{ background: "#ffffff", padding: "24px 30px", borderRadius: "var(--radius-sm)", border: "1px solid var(--color-border-light)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div style={{ background: "#ffffff", padding: "20px clamp(16px, 4vw, 30px)", borderRadius: "var(--radius-sm)", border: "1px solid var(--color-border-light)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "14px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
                 <InstagramIcon size={28} color="var(--color-primary)" />
-                <div>
-                  <h4 style={{ fontSize: "1rem", margin: "0" }}>{site.instagramHandle}</h4>
+                <div style={{ minWidth: 0 }}>
+                  <h4 style={{ fontSize: "1rem", margin: "0", overflowWrap: "anywhere" }}>{site.instagramHandle}</h4>
                   <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>{site.instagramFollowers} Vintage & Resort Followers</span>
                 </div>
               </div>

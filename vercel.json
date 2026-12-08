@@ -10,7 +10,12 @@
       "root": "client",
       "framework": "vite",
       "outputDirectory": "dist",
-      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "server": {
       "root": "server",
@@ -18,14 +23,30 @@
       "entrypoint": "server.js"
     }
   },
-  "redirects": [
-    { "source": "/admin", "destination": "/cms/", "permanent": false },
-    { "source": "/admin/(.*)", "destination": "/cms/", "permanent": false }
-  ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "server" } },
-    { "source": "/cms", "destination": { "service": "admin" } },
-    { "source": "/cms/(.*)", "destination": { "service": "admin" } },
-    { "source": "/(.*)", "destination": { "service": "client" } }
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "server"
+      }
+    },
+    {
+      "source": "/admin",
+      "destination": {
+        "service": "admin"
+      }
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": {
+        "service": "admin"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "client"
+      }
+    }
   ]
 }

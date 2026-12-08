@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { ContentProvider, CMS_URL } from './context/ContentContext';
+import { ContentProvider } from './context/ContentContext';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
@@ -24,13 +24,6 @@ import ContactPage from './pages/ContactPage';
 import ProfilePage from './pages/ProfilePage';
 import TrackOrderPage from './pages/TrackOrderPage';
 import PolicyPage from './pages/PolicyPage';
-
-function AdminRedirect() {
-  useEffect(() => {
-    window.location.replace(CMS_URL);
-  }, []);
-  return <div style={{ padding: '80px', textAlign: 'center' }}>Opening the admin portal…</div>;
-}
 
 // Scroll to top on route change helper
 function ScrollToTop() {
@@ -96,7 +89,6 @@ export default function App() {
                     element={<AboutPage onOpenBookingModal={handleOpenBooking} />}
                   />
                   <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/admin" element={<AdminRedirect />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/track-order" element={<TrackOrderPage />} />
                   <Route path="/policies/:slug" element={<PolicyPage />} />

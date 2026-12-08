@@ -65,11 +65,11 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Serve the CMS / Admin Portal build from admin/dist at /cms
-const adminDistPath = path.join(__dirname, '../admin/dist/cms');
+// Serve the Admin Portal build from admin/dist/admin at /admin
+const adminDistPath = path.join(__dirname, '../admin/dist/admin');
 if (fs.existsSync(adminDistPath)) {
-  app.use('/cms', express.static(adminDistPath));
-  app.get('/cms/*', (req, res) => res.sendFile(path.join(adminDistPath, 'index.html')));
+  app.use('/admin', express.static(adminDistPath));
+  app.get('/admin/*', (req, res) => res.sendFile(path.join(adminDistPath, 'index.html')));
 }
 
 // Serve Production React Frontend from client/dist if present

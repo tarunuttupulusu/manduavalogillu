@@ -19,6 +19,12 @@ export default defineConfig({
       '/images/uploads': {
         target: 'http://localhost:5001',
         changeOrigin: true
+      },
+      // Admin portal (its own dev server on 3002) opens at localhost:3000/admin
+      '/admin': {
+        target: 'http://localhost:3002',
+        changeOrigin: true,
+        ws: true
       }
     }
   }

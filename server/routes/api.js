@@ -46,7 +46,7 @@ router.post('/auth/register', handle(async (req, res) => {
 router.post('/auth/login', loginLimiter, handle(async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ message: 'Please provide email and password' });
-  const user = store.getUserByEmail(email);
+  const user = store.getUserByEmail(clean(email, 120));
   if (!user || !(await bcrypt.compare(String(password), user.passwordHash))) {
     return res.status(401).json({ message: 'Invalid email or password' });
   }

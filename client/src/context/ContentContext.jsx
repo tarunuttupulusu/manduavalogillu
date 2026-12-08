@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import defaultContent from '../../../shared/defaultContent.json';
 
-// The admin area lives in the separate CMS portal (admin/ app, served by Express at /cms)
-export const CMS_URL = import.meta.env.DEV ? 'http://localhost:3002/cms/' : '/cms/';
+// The admin area lives in the separate CMS portal (admin/ app, at /admin)
+export const CMS_URL = '/admin/';
 
 // Website text and images are edited in the CMS portal and served by GET /api/content.
 // The bundled defaults render instantly and act as a fallback if the API is unreachable.

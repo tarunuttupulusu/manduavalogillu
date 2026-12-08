@@ -46,7 +46,7 @@ function adminOnly(req, res, next) {
 // Simple in-memory limiter for login attempts (per IP + email).
 const attempts = new Map();
 function loginLimiter(req, res, next) {
-  const key = `${req.ip}|${String((req.body && req.body.email) || '').toLowerCase()}`;
+  const key = `${req.ip}|${String((req.body && req.body.email) || '').trim().toLowerCase()}`;
   const nowMs = Date.now();
   const entry = attempts.get(key) || { count: 0, first: nowMs };
   if (nowMs - entry.first > 15 * 60 * 1000) {

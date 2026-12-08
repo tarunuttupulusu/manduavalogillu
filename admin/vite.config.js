@@ -1,12 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// CMS / Admin portal. Dev: http://localhost:3002/cms/  Production: served by Express at /cms
+// Admin portal. Dev: http://localhost:3000/admin/ (proxied from the website).
 export default defineConfig({
-  base: '/cms/',
-  // Output under dist/cms so files sit at the same /cms/... path the browser asks for
-  // (Vercel forwards the full path to the service; Express serves admin/dist/cms at /cms).
-  build: { outDir: 'dist/cms', emptyOutDir: true },
+  base: '/admin/',
+  // Output under dist/admin so files sit at the same /admin/... path the browser asks for
+  // (Vercel forwards the full path to the service; Express serves admin/dist/admin at /admin).
+  build: { outDir: 'dist/admin', emptyOutDir: true },
   plugins: [react()],
   server: {
     host: '0.0.0.0',

@@ -25,7 +25,7 @@ export default function DashboardPage() {
     { label: 'Customers', value: stats.totalUsers, icon: Users, href: '#/customers' },
     { label: 'Pending visits', value: stats.pendingAppointments, icon: CalendarDays, href: '#/appointments' },
     { label: 'New inquiries', value: stats.newInquiries, icon: MessageSquare, href: '#/inquiries' },
-    { label: 'Low / out of stock', value: stats.lowStock, icon: AlertTriangle, href: '#/products' },
+    { label: 'Low / out of stock', value: stats.lowStock, icon: AlertTriangle, href: '#/stock' },
     { label: 'Reviews', value: stats.totalReviews, icon: Star, href: '#/reviews' }
   ];
 

@@ -279,6 +279,8 @@ class DataStore {
       // default: newest or featured
     }
 
+    // Sample listings (placeholders, not for sale) always come after real pieces.
+    list.sort((a, b) => (a.sample ? 1 : 0) - (b.sample ? 1 : 0));
     return list;
   }
 

@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard, Package, ShoppingBag, FileText, Image, CalendarDays, MessageSquare,
-  Users, Star, LogOut, ExternalLink, Menu, Lock, Ticket, Settings
+  Users, Star, LogOut, ExternalLink, Menu, Lock, Ticket, Settings, Boxes
 } from 'lucide-react';
 import { api, auth, setUnauthorizedHandler, SITE_URL } from './api';
 import { Loading } from './components/ui';
 import DashboardPage from './pages/DashboardPage';
 import OrdersPage from './pages/OrdersPage';
 import ProductsPage from './pages/ProductsPage';
+import StockPage from './pages/StockPage';
 import ContentPage from './pages/ContentPage';
 import MediaPage from './pages/MediaPage';
 import AppointmentsPage from './pages/AppointmentsPage';
@@ -24,13 +25,14 @@ const NAV = [
     items: [
       { id: 'orders', label: 'Orders & Tracking', icon: ShoppingBag, page: OrdersPage },
       { id: 'products', label: 'Products', icon: Package, page: ProductsPage },
+      { id: 'stock', label: 'Stock', icon: Boxes, page: StockPage },
       { id: 'coupons', label: 'Coupons', icon: Ticket, page: CouponsPage },
       { id: 'customers', label: 'Customers', icon: Users, page: CustomersPage },
       { id: 'reviews', label: 'Reviews', icon: Star, page: ReviewsPage }
     ]
   },
   {
-    group: 'Website CMS',
+    group: 'Website',
     items: [
       { id: 'content', label: 'Website Content', icon: FileText, page: ContentPage },
       { id: 'media', label: 'Media Library', icon: Image, page: MediaPage }
@@ -92,7 +94,7 @@ function LoginScreen({ onLogin }) {
       <form className="login-card" onSubmit={submit}>
         <img src="/images/logo.jpg" alt="" className="login-logo" />
         <h1>Manduva Logillu</h1>
-        <p className="muted">CMS &amp; Admin Portal</p>
+        <p className="muted">Admin Portal</p>
         {error && <div className="alert alert-error">{error}</div>}
         <label className="field">
           <span className="field-label">Email</span>
@@ -149,7 +151,7 @@ export default function App() {
           <img src="/images/logo.jpg" alt="" />
           <div>
             <strong>Manduva Logillu</strong>
-            <span>CMS Portal</span>
+            <span>Admin Portal</span>
           </div>
         </div>
         <nav>

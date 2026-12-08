@@ -31,7 +31,7 @@ export default function ProductCard({ product, onQuickView }) {
           <img src={product.image} alt={product.name} loading="lazy" className="yv-product-img" />
         </Link>
 
-        {!available && <span className="yv-sold-out-tag">Sold Out</span>}
+        {!available && <span className="yv-sold-out-tag">{product.sample ? 'Sample' : 'Sold Out'}</span>}
 
         {/* Hover actions on desktop */}
         <div className="yv-floating-actions">
@@ -82,7 +82,7 @@ export default function ProductCard({ product, onQuickView }) {
           disabled={!available}
           aria-label={available ? `Add ${product.name} to cart` : `${product.name} is sold out`}
         >
-          {!available ? 'Sold Out' : justAdded ? <span className="yv-btn-feedback"><Check size={14} /> Added</span> : 'Add To Cart'}
+          {!available ? (product.sample ? 'Sample – not for sale' : 'Sold Out') : justAdded ? <span className="yv-btn-feedback"><Check size={14} /> Added</span> : 'Add To Cart'}
         </button>
       </div>
     </div>

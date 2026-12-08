@@ -27,7 +27,13 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   const login = async (email, password) => {
-    const res = await api.login({ email, password });
+    const res = await api.login({ email: email.trim(), password });
+    // The admin signing in on the website goes straight to the Admin Portal (same site, /admin/).
+    if (res.user.role === 'admin') {
+      localStorage.setItem('ml_cms_token', res.token);
+      window.location.assign('/admin/');
+      return res;
+    }
     localStorage.setItem('ml_token', res.token);
     setToken(res.token);
     setUser(res.user);
